@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::table('orders', function (Blueprint $table) {
             $table->date('pickup_date')->nullable()->after('notes');
-            $table->enum('pickup_location', ['brmp_penerapan', 'ip2mp_cipaku', 'dikirim'])->nullable()->after('pickup_date');
+            $table->enum('pickup_location', ['brmp_sistem', 'ip2mp_cipaku', 'dikirim'])->nullable()->after('pickup_date');
         });
     }
 

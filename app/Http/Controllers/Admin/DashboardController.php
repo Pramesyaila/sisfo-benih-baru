@@ -20,6 +20,7 @@ class DashboardController extends Controller
             'user' => $user,
             'pendingOrdersCount' => Order::where('status', 'dipesan')->count(),
             'pendingPaymentsCount' => PaymentProof::where('status', 'menunggu')->count(),
+            'readyPickupCount' => Order::where('status', 'siap_diambil')->count(),
         ];
 
         if ($user->isPetugasLayanan()) {

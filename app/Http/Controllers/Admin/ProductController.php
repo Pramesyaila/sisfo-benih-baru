@@ -17,6 +17,7 @@ class ProductController extends Controller
         ->when($request->filled('q'), fn ($query) => $query->where('name', 'like', '%' . $request->q . '%'))
         ->when($request->filled('category'), fn ($query) => $query->whereIn('category_id', $this->categoryIds($request->category)))
         ->when($request->filled('variety'), fn ($query) => $query->whereIn('category_id', $this->categoryIds($request->variety)))
+         ->when($request->filled('grade'), fn ($query) => $query->where('category_id', $request->grade))
         ->orderBy('name')
         ->paginate(10)
         ->withQueryString();

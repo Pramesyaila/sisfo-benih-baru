@@ -57,7 +57,7 @@ class SidebarBadgeTest extends TestCase
             'total' => 50000,
             'notes' => 'Kebutuhan.',
             'pickup_date' => now()->addDay()->toDateString(),
-            'pickup_location' => 'brmp_penerapan',
+            'pickup_location' => 'brmp_sistem',
         ]);
 
         OrderItem::create([

@@ -76,10 +76,13 @@
         <span class="nav-item">Riwayat Stok</span>
     </a>
 
-    <a href="{{ route('admin.warehouse.index') }}"
-       class="{{ $linkClass }} {{ request()->routeIs('admin.warehouse.*') ? $activeClass : '' }}">
-        <span class="nav-item">Pengambilan Benih</span>
-    </a>
+    <a class="{{ $linkClass }} nav-item {{ request()->routeIs('admin.warehouse.*') ? $activeClass : '' }}"
+   href="{{ route('admin.warehouse.index') }}">
+    Pengambilan Benih
+    @if (($readyPickupCount ?? 0) > 0)
+        <span class="nav-badge nav-badge--orders">{{ $readyPickupCount }}</span>
+    @endif
+</a>
 @endif
 
 <p class="nav-heading">Laporan</p>

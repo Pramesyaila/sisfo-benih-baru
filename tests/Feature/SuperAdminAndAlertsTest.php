@@ -87,7 +87,7 @@ class SuperAdminAndAlertsTest extends TestCase
             'total' => 50000,
             'notes' => 'Kebutuhan tanam.',
             'pickup_date' => now()->addDays(3)->toDateString(),
-            'pickup_location' => 'brmp_penerapan',
+            'pickup_location' => 'brmp_sistem',
         ]);
 
         OrderItem::create([
@@ -200,7 +200,7 @@ class SuperAdminAndAlertsTest extends TestCase
             ->post(route('checkout.store'), [
                 'notes' => 'Kebutuhan musim hujan.',
                 'pickup_date' => now()->addWeek()->toDateString(),
-                'pickup_location' => 'brmp_penerapan',
+                'pickup_location' => 'brmp_sistem',
             ]);
 
         // Super Admin dan Petugas Layanan sama-sama diberi tahu.

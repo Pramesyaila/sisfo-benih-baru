@@ -4,24 +4,38 @@
 
 @section('content')
 <div class="flex items-center justify-between mb-4">
-    <form method="GET" class="flex gap-2">
-        <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari produk..." class="rounded-md border-gray-300 focus:border-primary focus:ring-primary px-3 py-2 border text-sm">
-        <select name="category" class="rounded-md border-gray-300 focus:border-primary focus:ring-primary px-3 py-2 border text-sm">
-            <option value="">Semua Kategori</option>
+    <form method="GET" id="stock-filter" class="mb-4 flex flex-wrap gap-2">
+    <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari produk..." class="rounded-md border-gray-300 px-3 py-2 border text-sm">
+    <select name="category" class="rounded-md border-gray-300 px-3 py-2 border text-sm">
+        <option value="">Semua Kategori</option>
+        @foreach($categories as $cat)
+            <option value="{{ $cat->id }}" data-graded="{{ $cat->isGradedRoot() ? '1' : '0' }}" @selected(request('category') == $cat->id)>{{ $cat->name }}</option>
+        @endforeach
+    </select>
+    <select name="variety" class="rounded-md border-gray-300 px-3 py-2 border text-sm">
+        <option value="">Semua Varietas</option>
+        @foreach($categories as $cat)
+            @foreach($cat->children as $child)
+                <option value="{{ $child->id }}" data-parent="{{ $cat->id }}" @selected(request('variety') == $child->id)>{{ $cat->name }} &rsaquo; {{ $child->name }}</option>
+            @endforeach
+        @endforeach
+    </select>
+    <div data-grade-wrap>
+        <select name="grade" class="rounded-md border-gray-300 px-3 py-2 border text-sm">
+            <option value="">Semua Kelas</option>
             @foreach($categories as $cat)
-                <option value="{{ $cat->id }}" @selected(request('category') == $cat->id)>{{ $cat->name }}</option>
+                @if ($cat->isGradedRoot())
+                    @foreach($cat->children as $child)
+                        @foreach($child->children as $grade)
+                            <option value="{{ $grade->id }}" data-parent="{{ $child->id }}" @selected(request('grade') == $grade->id)>{{ $child->name }} &rsaquo; {{ $grade->name }}</option>
+                        @endforeach
+                    @endforeach
+                @endif
             @endforeach
         </select>
-        <select name="variety" class="rounded-md border-gray-300 focus:border-primary focus:ring-primary px-3 py-2 border text-sm">
-            <option value="">Semua Varietas</option>
-            @foreach($categories as $cat)
-                @foreach($cat->children as $child)
-                    <option value="{{ $child->id }}" @selected(request('variety') == $child->id)>{{ $cat->name }} &rsaquo; {{ $child->name }}</option>
-                @endforeach
-            @endforeach
-        </select>
-        <button class="bg-base border border-gray-200 px-3 py-2 rounded-md text-sm hover:border-primary">Filter</button>
-    </form>
+    </div>
+    <button class="bg-base border border-gray-200 px-3 py-2 rounded-md text-sm hover:border-primary">Filter</button>
+</form>
     <a href="{{ route('admin.products.create') }}" class="bg-primary hover:bg-primary-dark text-white font-semibold px-4 py-2 rounded-md text-sm">+ Tambah Produk</a>
 </div>
 
@@ -41,7 +55,7 @@
             @forelse($products as $product)
             <tr>
                 <td class="px-4 py-3 font-medium">{{ $product->name }} <span class="text-xs text-gray-400">({{ $product->packagingLabel() }})</span></td>
-                <td class="px-4 py-3">{{ $product->category->name }}</td>
+                <td class="px-4 py-3 text-gray-500">{{ str_replace(' → ', ' › ', $product->category?->full_path ?? '-') }}</td>
                 <td class="px-4 py-3">{{ $product->formattedPrice() }}</td>
                 <td class="px-4 py-3 {{ $product->isLowStock() ? 'text-accent font-semibold' : '' }}">{{ $product->stock }}</td>
                 <td class="px-4 py-3">
@@ -67,4 +81,5 @@
     </table>
 </div>
 <div class="mt-4">{{ $products->links() }}</div>
+@include('admin.stock._cascade-filter')
 @endsection

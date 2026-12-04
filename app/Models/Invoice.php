@@ -32,7 +32,7 @@ class Invoice extends Model
     public function pickupLocationLabel(): string
     {
         return match ($this->pickup_location) {
-            'brmp_penerapan' => 'BRMP Penerapan',
+            'brmp_sistem' => 'BRMP Sistem',
             'ip2mp_cipaku' => 'IP2MP Cipaku',
             'dikirim' => 'Dikirim ke alamat pemohon',
             default => '-',

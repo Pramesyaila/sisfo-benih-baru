@@ -69,7 +69,7 @@ Saya yang bertanda tangan di bawah ini:</p>
 <p>Demikian permohonan ini disampaikan. Atas perhatiannya diucapkan terima kasih.</p>
 
 {{-- Lokasi diambil dari Kabupaten/Kota pemohon pada data profil. --}}
-<div class="flex justify-end mt-10">
+<div class="flex justify-end mt-6">
     <div class="text-center">
         <p>{{ $order->documentLocation() }}, {{ $order->created_at->translatedFormat('d F Y') }}</p>
         <p>Pemohon,</p>

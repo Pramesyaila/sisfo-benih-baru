@@ -5,13 +5,52 @@
     <title>@yield('title', 'Cetak Dokumen')</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        @media print {
-            .no-print { display: none !important; }
-            body { margin: 0; }
-            .print-page { box-shadow: none !important; margin: 0 !important; max-width: 100% !important; }
+    @page {
+        size: A4;
+        margin: 15mm;
+    }
+
+    body {
+        font-family: "Times New Roman", Times, serif;
+        background: #e5e7eb;
+        margin: 0;
+        padding: 0;
+    }
+
+    .print-page {
+        max-width: 210mm;
+        margin: 30px auto;
+        background: #fff;
+        padding: 20mm;
+        box-sizing: border-box;
+        box-shadow: 0 0 10px rgba(0,0,0,.15);
+        font-size: 14pt;
+        line-height: 1.5;
+    }
+
+    @media print {
+
+        html,
+        body {
+            background: #fff;
+            margin: 0;
+            padding: 0;
+            font-size: 12pt;
         }
-        body { font-family: 'Times New Roman', Times, serif; background: #e5e7eb; }
-    </style>
+
+        .no-print {
+            display: none !important;
+        }
+
+        .print-page {
+            width: 100%;
+            max-width: none;
+            margin: 0;
+            padding: 0;
+            box-shadow: none;
+        }
+    }
+</style>
 </head>
 <body>
     <div class="no-print fixed top-4 right-4 z-10">
@@ -19,7 +58,7 @@
         <a href="javascript:history.back()" class="ml-2 bg-white border px-4 py-2 rounded-md shadow-lg hover:bg-gray-50 text-sm">← Kembali</a>
     </div>
 
-    <div class="print-page max-w-3xl mx-auto bg-white p-10 my-8 shadow-lg text-sm leading-relaxed">
+    <div class="print-page text-sm leading-relaxed">
         @yield('content')
     </div>
 </body>

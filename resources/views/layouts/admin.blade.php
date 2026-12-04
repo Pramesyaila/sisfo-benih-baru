@@ -36,7 +36,16 @@
             height: 100vh;
         }
 
-        .admin-nav { flex: 1; overflow-y: auto; }
+                .admin-nav {
+            flex: 1;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, .3) transparent;
+        }
+        .admin-nav::-webkit-scrollbar { width: 6px; }
+        .admin-nav::-webkit-scrollbar-track { background: transparent; }
+        .admin-nav::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .3); border-radius: 9999px; }
+        .admin-nav::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, .5); }
 
         .nav-link {
             display: block;
@@ -88,9 +97,8 @@
 
     <!-- Sidebar (tetap terlihat pada layar lebar) -->
     <aside class="admin-sidebar bg-primary-dark text-white flex-col">
-        <div class="h-16 flex items-center gap-2 px-5 font-bold text-lg border-b border-white/10 shrink-0">
-            <span class="bg-accent text-primary-dark rounded-full w-9 h-9 flex items-center justify-center">🌾</span>
-            SI Benih &amp; Bibit
+        <div class="h-16 flex items-center gap-2 px-3 font-bold text-lg border-b border-white/10 shrink-0">
+            @include('admin.partials.brand')
         </div>
 
         <nav class="admin-nav px-3 py-4 space-y-1 text-sm" aria-label="Navigasi petugas">
@@ -104,8 +112,7 @@
     <!-- Latar gelap saat drawer navigasi dibuka -->
     <div id="admin-drawer-backdrop" class="admin-drawer-backdrop fixed inset-0 bg-black/40 z-30 lg:hidden" aria-hidden="true"></div>
     <div class="flex-1 flex flex-col min-w-0">
-        <header class="admin-header min-h-16 bg-white shadow-sm flex items-center justify-between px-4 lg:px-6 py-3">
-            <div class="flex items-center gap-3 min-w-0">
+        <header class="admin-header h-16 bg-white shadow-sm flex items-center justify-between px-4 lg:px-6">            <div class="flex items-center gap-3 min-w-0">
                 <button
                     id="admin-menu-toggle"
                     type="button"
@@ -148,10 +155,8 @@
         {{-- Drawer navigasi untuk layar kecil --}}
         <div id="admin-mobile-drawer" class="admin-mobile-drawer lg:hidden" aria-hidden="true">
             <div class="fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-primary-dark text-white flex flex-col z-40">
-                <div class="h-16 flex items-center justify-between gap-2 px-5 font-bold text-lg border-b border-white/10 shrink-0">
-                    <span class="flex items-center gap-2">
-                        <span class="bg-accent text-primary-dark rounded-full w-9 h-9 flex items-center justify-center">🌾</span>
-                        SI Benih &amp; Bibit
+                <div class="h-16 flex items-center justify-between gap-2 px-3 font-bold text-lg border-b border-white/10 shrink-0">                    <span class="flex items-center gap-2">
+                        @include('admin.partials.brand')
                     </span>
                     <button type="button" id="admin-drawer-close" class="text-white/70 hover:text-white text-xl leading-none px-2" aria-label="Tutup menu navigasi">✕</button>
                 </div>

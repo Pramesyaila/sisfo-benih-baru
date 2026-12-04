@@ -77,7 +77,7 @@ class NewRequirementsTest extends TestCase
             'total' => 50000 * $itemCount,
             'notes' => 'Kebutuhan tanam musim hujan.',
             'pickup_date' => now()->addDays(3)->toDateString(),
-            'pickup_location' => 'brmp_penerapan',
+            'pickup_location' => 'brmp_sistem',
         ]);
 
         for ($i = 0; $i < $itemCount; $i++) {
@@ -442,7 +442,7 @@ class NewRequirementsTest extends TestCase
 
         $this->assertNotNull($order->invoice);
         $this->assertSame($order->items->sum('subtotal'), $order->invoice->total);
-        $this->assertSame('brmp_penerapan', $order->invoice->pickup_location);
+        $this->assertSame('brmp_sistem', $order->invoice->pickup_location);
     }
 
     public function test_invoice_page_contains_required_sections(): void

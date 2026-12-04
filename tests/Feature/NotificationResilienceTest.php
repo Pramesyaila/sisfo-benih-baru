@@ -65,7 +65,7 @@ class NotificationResilienceTest extends TestCase
             'total' => 50000,
             'notes' => 'Kebutuhan tanam.',
             'pickup_date' => now()->addDays(2)->toDateString(),
-            'pickup_location' => 'brmp_penerapan',
+            'pickup_location' => 'brmp_sistem',
         ]);
     }
 
