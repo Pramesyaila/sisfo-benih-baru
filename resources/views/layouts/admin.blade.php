@@ -93,6 +93,7 @@
         }
     </style>
 </head>
+@stack('scripts')
 <body class="min-h-screen flex text-black">
 
     <!-- Sidebar (tetap terlihat pada layar lebar) -->

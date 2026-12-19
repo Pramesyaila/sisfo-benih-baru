@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Province;
 use App\Models\StockTransaction;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -31,12 +33,21 @@ class StockController extends Controller
 
     public function history(Request $request)
     {
-        $transactions = StockTransaction::with(['product.category.parent.parent', 'user'])
+        $transactions = StockTransaction::with(['product.category.parent.parent', 'user', 'stockOut.regency.province', 'order.user', 'order.completionReceipt'])
             ->when($request->filled('product_id'), fn ($query) => $query->where('product_id', $request->product_id))
             ->when($request->filled('category'), fn ($query) => $query->whereHas('product', fn ($product) => $product->whereIn('category_id', $this->categoryIds($request->category))))
             ->when($request->filled('variety'), fn ($query) => $query->whereHas('product', fn ($product) => $product->whereIn('category_id', $this->categoryIds($request->variety))))
             ->when($request->filled('grade'), fn ($query) => $query->whereHas('product', fn ($product) => $product->where('category_id', $request->grade)))
             ->when($request->filled('type'), fn ($query) => $query->where('type', $request->type))
+            ->when($request->filled('reason'), function ($query) use ($request) {
+    return match ($request->reason) {
+        'terjual' => $query->where('type', 'keluar')->whereNotNull('order_id'),
+        'diseminasi', 'mati' => $query->where('reason', $request->reason),
+        default => $query,
+    };
+})
+->when($request->filled('province_id'), fn ($query) => $query->whereHas('stockOut.regency', fn ($r) => $r->where('province_id', $request->province_id)))
+->when($request->filled('regency_id'), fn ($query) => $query->whereHas('stockOut', fn ($s) => $s->where('regency_id', $request->regency_id)))
             ->when($request->filled('from'), fn ($query) => $query->whereDate('created_at', '>=', $request->from))
             ->when($request->filled('to'), fn ($query) => $query->whereDate('created_at', '<=', $request->to))
             ->latest()
@@ -47,33 +58,44 @@ class StockController extends Controller
             'transactions' => $transactions,
             'products' => Product::with('category.parent.parent')->orderBy('name')->get(),
             'categories' => $this->categoryTree(),
+            'provinces' => Province::with(['regencies' => fn ($q) => $q->orderBy('name')])->orderBy('name')->get(),
         ]);
     }
 
     public function storeIn(Request $request, Product $product)
     {
         $data = $request->validate([
-            'qty' => ['required', 'integer', 'min:1'],
-            'note' => ['required', 'string', 'max:1000'],
+    'qty' => ['required', 'integer', 'min:1'],
+    'note' => ['required', 'string', 'max:1000'],
+    'attachment' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:2048'],
+]);
+
+$path = $request->file('attachment')->store('stock-proofs', 'local');
+
+try {
+    DB::transaction(function () use ($product, $data, $path) {
+        $lockedProduct = Product::whereKey($product->id)->lockForUpdate()->firstOrFail();
+        $before = $lockedProduct->stock;
+        $after = $before + $data['qty'];
+
+        $lockedProduct->update(['stock' => $after]);
+
+        StockTransaction::create([
+            'product_id' => $lockedProduct->id,
+            'type' => 'masuk',
+            'qty' => $data['qty'],
+            'stock_before' => $before,
+            'stock_after' => $after,
+            'note' => $data['note'],
+            'attachment_path' => $path,
+            'user_id' => Auth::id(),
         ]);
-
-        DB::transaction(function () use ($product, $data) {
-            $lockedProduct = Product::whereKey($product->id)->lockForUpdate()->firstOrFail();
-            $before = $lockedProduct->stock;
-            $after = $before + $data['qty'];
-
-            $lockedProduct->update(['stock' => $after]);
-
-            StockTransaction::create([
-                'product_id' => $lockedProduct->id,
-                'type' => 'masuk',
-                'qty' => $data['qty'],
-                'stock_before' => $before,
-                'stock_after' => $after,
-                'note' => $data['note'],
-                'user_id' => Auth::id(),
-            ]);
-        });
+    });
+} catch (\Throwable $e) {
+    // Hindari file yatim bila transaksi database gagal.
+    Storage::disk('local')->delete($path);
+    throw $e;
+}
 
         return back()->with('success', "Stok {$product->name} berhasil ditambahkan.");
     }
@@ -113,6 +135,15 @@ class StockController extends Controller
 
         return back()->with('success', "Stok {$product->name} berhasil dikurangi.");
     }
+    public function attachment(StockTransaction $transaction)
+{
+    abort_unless(
+        $transaction->attachment_path && Storage::disk('local')->exists($transaction->attachment_path),
+        404
+    );
+
+    return Storage::disk('local')->response($transaction->attachment_path);
+}
 
     protected function categoryTree()
     {

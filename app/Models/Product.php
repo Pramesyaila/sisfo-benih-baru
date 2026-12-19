@@ -40,4 +40,12 @@ class Product extends Model
     {
         return trim(($this->packaging_size ? $this->packaging_size . ' / ' : '') . $this->packaging_unit);
     }
+
+        /**
+     * Produk Mati hanya berlaku untuk kategori ayam (root bergelar kelas).
+     */
+    public function canBeDeclaredDead(): bool
+    {
+        return (bool) $this->category?->root()->isGradedRoot();
+    }
 }

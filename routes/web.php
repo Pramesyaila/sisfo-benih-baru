@@ -21,7 +21,9 @@ use App\Http\Controllers\Customer\CheckoutController;
 use App\Http\Controllers\Customer\OrderController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Admin\StockOutController;
 use Illuminate\Support\Facades\Route;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -130,7 +132,14 @@ Route::prefix('admin')
             Route::get('/stok', [StockController::class, 'index'])->name('stock.index');
             Route::get('/stok/riwayat', [StockController::class, 'history'])->name('stock.history');
             Route::post('/stok/{product}/masuk', [StockController::class, 'storeIn'])->name('stock.in');
-            Route::post('/stok/{product}/keluar', [StockController::class, 'storeOut'])->name('stock.out');
+            Route::get('/stok/{product}/keluar', [StockOutController::class, 'create'])->name('stock.out.create');
+            Route::post('/stok/{product}/keluar', [StockOutController::class, 'store'])->name('stock.out');
+
+            Route::get('/stok/pengajuan-keluar', [StockOutController::class, 'index'])->name('stock.outs.index');
+            Route::get('/stok/pengajuan-keluar/{stockOut}/cetak', [StockOutController::class, 'print'])->name('stock.outs.print');
+            Route::post('/stok/pengajuan-keluar/{stockOut}/unggah', [StockOutController::class, 'upload'])->name('stock.outs.upload');
+            Route::post('/stok/pengajuan-keluar/{stockOut}/batal', [StockOutController::class, 'cancel'])->name('stock.outs.cancel');
+            Route::get('/stok/riwayat/{transaction}/lampiran', [StockController::class, 'attachment'])->name('stock.attachment');
 
             Route::get('/gudang/serah-terima', [WarehouseController::class, 'index'])->name('warehouse.index');
             Route::post('/gudang/serah-terima/{order}', [WarehouseController::class, 'release'])->name('warehouse.release');

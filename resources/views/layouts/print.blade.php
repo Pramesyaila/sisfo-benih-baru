@@ -7,7 +7,7 @@
     <style>
     @page {
         size: A4;
-        margin: 15mm;
+        margin:0;
     }
 
     body {
@@ -24,8 +24,8 @@
         padding: 20mm;
         box-sizing: border-box;
         box-shadow: 0 0 10px rgba(0,0,0,.15);
-        font-size: 14pt;
-        line-height: 1.5;
+        font-size: 13pt;
+        line-height: 1;
     }
 
     @media print {
@@ -46,8 +46,9 @@
             width: 100%;
             max-width: none;
             margin: 0;
-            padding: 0;
+            padding: 10mm;
             box-shadow: none;
+            line-height: 1;
         }
     }
 </style>
@@ -58,7 +59,7 @@
         <a href="javascript:history.back()" class="ml-2 bg-white border px-4 py-2 rounded-md shadow-lg hover:bg-gray-50 text-sm">← Kembali</a>
     </div>
 
-    <div class="print-page text-sm leading-relaxed">
+    <div class="print-page">
         @yield('content')
     </div>
 </body>

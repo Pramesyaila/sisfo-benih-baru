@@ -57,6 +57,35 @@
         </select>
     </div>
     <div>
+    <label class="block text-xs text-gray-500 mb-1">Alasan</label>
+    <select name="reason" class="rounded-md border-gray-300 px-3 py-2 border text-sm">
+        <option value="">Semua</option>
+        <option value="terjual" @selected(request('reason')==='terjual')>Terjual</option>
+        <option value="diseminasi" @selected(request('reason')==='diseminasi')>Diseminasi</option>
+        <option value="mati" @selected(request('reason')==='mati')>Produk Mati</option>
+    </select>
+</div>
+<div>
+    <label class="block text-xs text-gray-500 mb-1">Provinsi</label>
+    <select name="province_id" id="province-filter" class="rounded-md border-gray-300 px-3 py-2 border text-sm">
+        <option value="">Semua</option>
+        @foreach($provinces as $province)
+            <option value="{{ $province->id }}" @selected(request('province_id') == $province->id)>{{ $province->name }}</option>
+        @endforeach
+    </select>
+</div>
+<div>
+    <label class="block text-xs text-gray-500 mb-1">Kabupaten/Kota</label>
+    <select name="regency_id" id="regency-filter" class="rounded-md border-gray-300 px-3 py-2 border text-sm">
+        <option value="">Semua</option>
+        @foreach($provinces as $province)
+            @foreach($province->regencies as $regency)
+                <option value="{{ $regency->id }}" data-province="{{ $province->id }}" @selected(request('regency_id') == $regency->id)>{{ $regency->name }}</option>
+            @endforeach
+        @endforeach
+    </select>
+</div>
+    <div>
         <label class="block text-xs text-gray-500 mb-1">Dari</label>
         <input type="date" name="from" value="{{ request('from') }}" class="rounded-md border-gray-300 px-3 py-2 border text-sm">
     </div>
@@ -78,7 +107,9 @@
                 <th class="px-4 py-3">Jumlah</th>
                 <th class="px-4 py-3">Stok Sebelum &rarr; Sesudah</th>
                 <th class="px-4 py-3">Berita Acara</th>
+                <th class="px-4 py-3">Tujuan</th>
                 <th class="px-4 py-3">Petugas</th>
+                <th class="px-4 py-3">Lampiran / Bukti</th>
             </tr>
         </thead>
         <tbody class="divide-y">
@@ -91,18 +122,63 @@
                 </td>
                 <td class="px-4 py-3">
                     <span class="badge {{ $t->type === 'masuk' ? 'bg-primary text-white' : 'bg-accent text-primary-dark' }}">{{ ucfirst($t->type) }}</span>
+                    @if ($t->reason)
+    <span class="block text-xs text-gray-500 mt-1">{{ $t->reason === 'mati' ? 'Produk Mati' : 'Diseminasi' }}</span>
+@elseif ($t->type === 'keluar' && $t->order_id)
+    <span class="block text-xs text-gray-500 mt-1">Terjual</span>
+@endif   
                 </td>
                 <td class="px-4 py-3">{{ $t->qty }}</td>
                 <td class="px-4 py-3 text-gray-500">{{ $t->stock_before }} &rarr; {{ $t->stock_after }}</td>
                 <td class="px-4 py-3 text-gray-500">{{ $t->note ?: '-' }}</td>
+                <td class="px-4 py-3 text-gray-500">
+    @if ($t->stockOut?->regency)
+        {{ $t->stockOut->regency->name }}, {{ $t->stockOut->regency->province->name }}
+        @if ($t->stockOut->second_name)<span class="block text-xs text-gray-400">{{ $t->stockOut->second_name }}</span>@endif
+    @elseif ($t->order)
+        {{ $t->order->user->name ?? '-' }}
+        <span class="block text-xs text-gray-400">{{ collect([$t->order->user->domisili ?? null, $t->order->user->provinsi ?? null])->filter()->implode(', ') ?: '-' }}</span>
+    @else
+        -
+    @endif
+</td>
                 <td class="px-4 py-3">{{ $t->user->name ?? '-' }}</td>
+                <td class="px-4 py-3">
+                    @if ($url = $t->attachmentUrl())
+    <a href="{{ $url }}" target="_blank" class="text-primary-dark hover:underline">Lihat</a>
+@elseif ($t->order_id)
+    <span class="text-xs text-gray-400">Menunggu faktur</span>
+@else
+    <span class="text-gray-400">-</span>
+@endif
+                </td>
             </tr>
             @empty
-            <tr><td colspan="8" class="px-4 py-8 text-center text-gray-400">Tidak ada riwayat pada periode ini.</td></tr>
+            <tr><td colspan="10" class="px-4 py-8 text-center text-gray-400">Tidak ada riwayat pada periode ini.</td></tr>
             @endforelse
         </tbody>
     </table>
 </div>
 <div class="mt-4">{{ $transactions->links() }}</div>
+<script>
+    (function () {
+        var prov = document.getElementById('province-filter');
+        var reg = document.getElementById('regency-filter');
+        if (!prov || !reg) return;
+
+        function apply() {
+            Array.prototype.forEach.call(reg.options, function (opt) {
+                if (opt.value === '') return;
+                var show = !prov.value || opt.dataset.province === prov.value;
+                opt.hidden = !show;
+                opt.disabled = !show;
+                if (!show && opt.selected) reg.value = '';
+            });
+        }
+
+        prov.addEventListener('change', apply);
+        apply();
+    })();
+</script>
 @include('admin.stock._cascade-filter')
 @endsection

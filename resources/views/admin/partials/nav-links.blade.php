@@ -71,6 +71,11 @@
         <span class="nav-item">Stok Masuk/Keluar</span>
     </a>
 
+    <a href="{{ route('admin.stock.outs.index') }}"
+        class="{{ $linkClass }} {{ request()->routeIs('admin.stock.outs.*') ? $activeClass : '' }}">
+            <span class="nav-item">Pengajuan Keluar</span>
+    </a>
+
     <a href="{{ route('admin.stock.history') }}"
        class="{{ $linkClass }} {{ request()->routeIs('admin.stock.history') ? $activeClass : '' }}">
         <span class="nav-item">Riwayat Stok</span>
