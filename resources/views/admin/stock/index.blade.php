@@ -34,7 +34,8 @@
         </select>
     </div>
     <button class="bg-base border border-gray-200 px-3 py-2 rounded-md text-sm hover:border-primary">Filter</button>
-    <a href="{{ route('admin.stock.history') }}" class="ml-auto bg-primary text-white px-4 py-2 rounded-md text-sm hover:bg-primary-dark">Lihat Riwayat Stok &rarr;</a>
+    <a href="{{ route('admin.stock.outs.index') }}" class="ml-auto bg-base border border-gray-200 px-4 py-2 rounded-md text-sm hover:border-primary">Pengajuan Keluar</a>
+    <a href="{{ route('admin.stock.history') }}" class="bg-primary text-white px-4 py-2 rounded-md text-sm hover:bg-primary-dark">Lihat Riwayat Stok &rarr;</a>
 </form>
 
 <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-x-auto">
@@ -56,9 +57,8 @@
                 </td>
                 <td class="px-4 py-3 {{ $product->isLowStock() ? 'text-accent font-semibold' : '' }}">{{ $product->stock }} {{ $product->packaging_unit }}</td>
                 <td class="px-4 py-3 text-right">
-                    <button type="button" class="bg-primary text-white px-3 py-1.5 rounded-md text-xs hover:bg-primary-dark" data-modal-open="stock-modal-{{ $product->id }}">Catat Stok</button>
-                </td>
-            </tr>
+                    <button type="button" class="bg-primary text-white px-3 py-1.5 rounded-md text-xs hover:bg-primary-dark" data-modal-open="stock-in-modal-{{ $product->id }}">Stok Masuk</button>
+                    <a href="{{ route('admin.stock.out.create', $product) }}" class="bg-accent text-primary-dark px-3 py-1.5 rounded-md text-xs font-semibold hover:brightness-95">Stok Keluar</a>            </tr>
             @empty
             <tr><td colspan="4" class="px-4 py-8 text-center text-gray-400">Produk tidak ditemukan.</td></tr>
             @endforelse
@@ -69,11 +69,11 @@
 
 @foreach($products as $product)
     <dialog id="stock-modal-{{ $product->id }}" class="rounded-xl p-0 w-full max-w-lg">
-        <form method="POST" action="{{ route('admin.stock.in', $product) }}" class="p-6">
+        <form method="POST" action="{{ route('admin.stock.out', $product) }}" class="p-6">
             @csrf
             <div class="flex items-start justify-between gap-3 mb-5">
                 <div>
-                    <h3 class="text-lg font-bold text-primary-dark">Pencatatan Stok</h3>
+                    <h3 class="text-lg font-bold text-primary-dark">Stok Keluar</h3>
                     <p class="text-xs text-gray-500 mt-1">{{ $product->name }} &middot; stok saat ini {{ $product->stock }} {{ $product->packaging_unit }}</p>
                     @if ($product->category)
                         <p class="text-xs text-gray-400 mt-0.5">{{ str_replace(' → ', ' › ', $product->category->full_path) }}</p>
@@ -96,8 +96,46 @@
 
             <div class="flex flex-wrap justify-end gap-2 mt-6">
                 <button type="button" class="px-4 py-2 rounded-md border border-gray-300 text-sm" data-modal-close="stock-modal-{{ $product->id }}">Batal</button>
-                <button formaction="{{ route('admin.stock.out', $product) }}" class="px-4 py-2 rounded-md bg-accent text-primary-dark text-sm font-semibold hover:brightness-95">Simpan sebagai Keluar</button>
-                <button class="px-4 py-2 rounded-md bg-primary text-white text-sm font-semibold hover:bg-primary-dark">Simpan sebagai Masuk</button>
+                <button class="px-4 py-2 rounded-md bg-accent text-primary-dark text-sm font-semibold hover:brightness-95">Simpan Stok Keluar</button>
+            </div>
+        </form>
+    </dialog>
+@endforeach
+
+@foreach($products as $product)
+    <dialog id="stock-in-modal-{{ $product->id }}" class="rounded-xl p-0 w-full max-w-lg">
+        <form method="POST" action="{{ route('admin.stock.in', $product) }}" enctype="multipart/form-data" class="p-6">
+            @csrf
+            <div class="flex items-start justify-between gap-3 mb-5">
+                <div>
+                    <h3 class="text-lg font-bold text-primary-dark">Stok Masuk</h3>
+                    <p class="text-xs text-gray-500 mt-1">{{ $product->name }} &middot; stok saat ini {{ $product->stock }} {{ $product->packaging_unit }}</p>
+                    @if ($product->category)
+                        <p class="text-xs text-gray-400 mt-0.5">{{ str_replace(' → ', ' › ', $product->category->full_path) }}</p>
+                    @endif
+                </div>
+                <button type="button" class="text-gray-400" data-modal-close="stock-in-modal-{{ $product->id }}">✕</button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1">Jumlah</label>
+                    <input type="number" name="qty" min="1" required class="w-full rounded-md border-gray-300 px-3 py-2 border text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Keterangan</label>
+                    <textarea name="note" rows="3" required placeholder="Contoh: stok bertambah dari produksi 2026." class="w-full rounded-md border-gray-300 px-3 py-2 border text-sm"></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Bukti / Lampiran</label>
+                    <input type="file" name="attachment" required accept=".pdf,.jpg,.jpeg,.png" class="w-full rounded-md border-gray-300 px-3 py-2 border text-sm">
+                    <p class="text-xs text-gray-400 mt-1">PDF, JPG, atau PNG. Maksimal 2 MB.</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap justify-end gap-2 mt-6">
+                <button type="button" class="px-4 py-2 rounded-md border border-gray-300 text-sm" data-modal-close="stock-in-modal-{{ $product->id }}">Batal</button>
+                <button class="px-4 py-2 rounded-md bg-primary text-white text-sm font-semibold hover:bg-primary-dark">Simpan Stok Masuk</button>
             </div>
         </form>
     </dialog>

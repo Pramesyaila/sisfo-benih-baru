@@ -8,11 +8,13 @@ use App\Models\PaymentProof;
 use App\Models\Product;
 use App\Models\StockTransaction;
 use App\Models\User;
+use App\Models\StockOut;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $user = Auth::user();
 
@@ -48,16 +50,57 @@ class DashboardController extends Controller
                 'Total Produk' => Product::count(),
                 'Stok Tersedia' => Product::sum('stock'),
                 'Stok Menipis' => Product::whereColumn('stock', '<=', 'min_stock')->count(),
+                'Produk Habis' => Product::where('stock', '<=', 0)->count(),
                 'Siap Diambil' => Order::where('status', 'siap_diambil')->count(),
                 'Selesai Bulan Ini' => Order::where('status', 'selesai')
-                    ->whereDate('taken_at', now()->startOfMonth())
+                    ->whereMonth('taken_at', now()->month)
+                    ->whereYear('taken_at', now()->year)
                     ->count(),
                 'Stok Masuk Hari Ini' => StockTransaction::where('type', 'masuk')
                     ->whereDate('created_at', today())
                     ->sum('qty'),
+                'Menunggu Surat TTD' => StockOut::where('status', StockOut::STATUS_WAITING)->count(),
             ];
 
             $data['lowStockProducts'] = Product::whereColumn('stock', '<=', 'min_stock')->limit(8)->get();
+
+            $periode = in_array($request->periode, ['bulan_ini', '30_hari'], true) ? $request->periode : 'semua';
+$from = match ($periode) {
+    'bulan_ini' => now()->startOfMonth(),
+    '30_hari' => now()->subDays(30)->startOfDay(),
+    default => null,
+};
+
+$outgoing = fn () => StockTransaction::where('type', 'keluar')
+    ->when($from, fn ($q) => $q->where('created_at', '>=', $from));
+
+$data['periode'] = $periode;
+
+$data['distributionStats'] = [
+    'Produk Terjual' => (int) $outgoing()->whereNotNull('order_id')->sum('qty'),
+    'Produk Diseminasi' => (int) $outgoing()->where('reason', 'diseminasi')->sum('qty'),
+    'Produk Mati' => (int) $outgoing()->where('reason', 'mati')->sum('qty'),
+];
+
+$data['regencyChart'] = StockOut::query()
+    ->join('regencies', 'regencies.id', '=', 'stock_outs.regency_id')
+    ->where('stock_outs.status', StockOut::STATUS_DONE)
+    ->where('stock_outs.reason', 'diseminasi')
+    ->when($from, fn ($q) => $q->where('stock_outs.completed_at', '>=', $from))
+    ->selectRaw('regencies.name as label, SUM(stock_outs.qty) as total')
+    ->groupBy('regencies.id', 'regencies.name')
+    ->orderByDesc('total')
+    ->limit(10)
+    ->get();
+
+$data['topProducts'] = $outgoing()
+    ->where(fn ($q) => $q->whereNull('reason')->orWhere('reason', '!=', 'mati'))
+    ->with('product:id,name,packaging_unit')
+    ->selectRaw('product_id, SUM(qty) as total')
+    ->groupBy('product_id')
+    ->orderByDesc('total')
+    ->limit(5)
+    ->get();
         }
 
         return view('admin.dashboard.index', $data);

@@ -3,11 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class StockTransaction extends Model
 {
     protected $fillable = [
-        'product_id', 'type', 'qty', 'stock_before', 'stock_after', 'note', 'order_id', 'user_id',
+        'product_id', 'type', 'qty', 'stock_before', 'stock_after', 'note', 'order_id', 'user_id', 'reason', 'attachment_path', 'stock_out_id',
     ];
 
     public function product()
@@ -24,4 +25,22 @@ class StockTransaction extends Model
     {
         return $this->belongsTo(Order::class);
     }
+    public function stockOut()
+{
+    return $this->belongsTo(StockOut::class);
+}
+
+/**
+ * URL bukti: lampiran stok (masuk / surat TTD) atau faktur penyelesaian pesanan.
+ */
+public function attachmentUrl(): ?string
+{
+    if ($this->attachment_path) {
+        return route('admin.stock.attachment', $this);
+    }
+
+    $path = $this->order?->completionReceipt?->file_path;
+
+return $path ? asset('storage/' . $path) : null;
+}
 }
