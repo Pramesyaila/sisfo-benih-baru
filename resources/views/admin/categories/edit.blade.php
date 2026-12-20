@@ -3,7 +3,7 @@
 @section('title', 'Edit Kategori')
 
 @section('content')
-<div class="max-w-xl">
+<div>
     <a href="{{ route('admin.categories.index') }}" class="text-sm text-primary-dark hover:underline">&larr; Kembali ke daftar kategori</a>
 
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mt-4">

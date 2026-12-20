@@ -3,7 +3,7 @@
 @section('title', 'Tambah Produk')
 
 @section('content')
-<div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 max-w-2xl">
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
     <form action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
         @csrf
         @include('admin.products.form')

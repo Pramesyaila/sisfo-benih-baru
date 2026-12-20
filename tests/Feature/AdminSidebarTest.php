@@ -45,17 +45,17 @@ class AdminSidebarTest extends TestCase
     {
         return [
             'Dashboard',
-            'Administrasi',
+            'Penjualan',
             'Pesanan',
             'Verifikasi Pembayaran',
             'Notifikasi Email',
-            'Sistem',
-            'Kelola Admin',
-            'Landing Page',
             'Laporan',
             'Laporan Penjualan',
             'Laporan Stok',
-            'Lainnya',
+            'Sistem',
+            'Kelola Admin',
+            'Landing Page',
+            'Akun',
             'Profile',
             'Lihat Katalog',
         ];
@@ -74,7 +74,7 @@ class AdminSidebarTest extends TestCase
 
         // Judul grup dan tautan dikumpulkan berurutan sesuai kemunculannya.
         preg_match_all(
-            '~<p class="nav-heading">([^<]+)</p>|<span class="nav-item">\s*<span class="nav-icon">[^<]*</span>\s*([^<\n]+)~',
+            '~<p class="nav-heading">([^<]+)</p>|<(?:span|a)\b[^>]*class="[^"]*\bnav-item\b[^"]*"[^>]*>\s*([^<\n]+)~',
             $sidebar,
             $matches,
             PREG_SET_ORDER
@@ -120,16 +120,22 @@ class AdminSidebarTest extends TestCase
 
         $expected = [
             'Dashboard',
-            'Katalog &amp; Stok',
+            'Penjualan',
+            'Pengambilan Benih',
+            'Persediaan',
             'Kategori &amp; Varietas',
             'Produk',
             'Stok Masuk/Keluar',
+            'Pengajuan Keluar',
             'Riwayat Stok',
-            'Pengambilan Benih',
+            'Diseminasi',
+            'Buat Diseminasi',
+            'Surat Diseminasi',
+            'Riwayat Diseminasi',
             'Laporan',
             'Laporan Penjualan',
             'Laporan Stok',
-            'Lainnya',
+            'Akun',
             'Profile',
             'Lihat Katalog',
         ];

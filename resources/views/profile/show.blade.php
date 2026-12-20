@@ -4,7 +4,7 @@
 
 @section('content')
 
-<div class="max-w-3xl mx-auto">
+<div>
 
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
 

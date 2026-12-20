@@ -2,8 +2,16 @@
     Daftar menu navigasi petugas.
 
     Dipakai dua kali: pada sidebar lebar (desktop) dan pada drawer
-    navigasi (mobile). Menghindaril duplikasi dan menjaga urutan menu
+    navigasi (mobile). Menghindari duplikasi dan menjaga urutan menu
     selalu sama di kedua tampilan.
+
+    Menu dikelompokkan menurut alur kerja:
+    - Penjualan: pesanan masuk sampai barang diambil.
+    - Persediaan: data induk dan penyesuaian stok manual.
+    - Diseminasi: pengeluaran benih/bibit tanpa pembayaran.
+    - Laporan: rekap penjualan dan stok.
+    - Sistem: pengaturan aplikasi (khusus petugas layanan).
+    - Akun: profil dan katalog publik.
 --}}
 <a href="{{ route('admin.dashboard') }}"
    class="{{ $linkClass }} {{ request()->routeIs('admin.dashboard') ? $activeClass : '' }}">
@@ -11,12 +19,12 @@
 </a>
 
 @if (auth()->user()->isPetugasLayanan())
-    <p class="nav-heading">Administrasi</p>
+    <p class="nav-heading">Penjualan</p>
 
     <a href="{{ route('admin.orders.index') }}"
        class="{{ $linkClass }} {{ request()->routeIs('admin.orders.*') ? $activeClass : '' }}">
         <span class="nav-item">
-        Pesanan
+            Pesanan
             @if (($pendingOrdersCount ?? 0) > 0)
                 <span class="nav-badge nav-badge--orders" title="{{ $pendingOrdersCount }} pesanan baru">{{ $pendingOrdersCount }}</span>
             @endif
@@ -37,24 +45,22 @@
        class="{{ $linkClass }} {{ request()->routeIs('admin.notifications.*') ? $activeClass : '' }}">
         <span class="nav-item">Notifikasi Email</span>
     </a>
-
-    <p class="nav-heading">Sistem</p>
-
-    @if (auth()->user()->isSuperAdmin())
-        <a href="{{ route('admin.admins.index') }}"
-           class="{{ $linkClass }} {{ request()->routeIs('admin.admins.*') ? $activeClass : '' }}">
-            <span class="nav-item">Kelola Admin</span>
-        </a>
-    @endif
-
-    <a href="{{ route('admin.landing.edit') }}"
-       class="{{ $linkClass }} {{ request()->routeIs('admin.landing.*') ? $activeClass : '' }}">
-        <span class="nav-item">Landing Page</span>
-    </a>
 @endif
 
 @if (auth()->user()->isPetugasGudang())
-    <p class="nav-heading">Katalog &amp; Stok</p>
+    <p class="nav-heading">Penjualan</p>
+
+    <a class="{{ $linkClass }} {{ request()->routeIs('admin.warehouse.*') ? $activeClass : '' }}"
+       href="{{ route('admin.warehouse.index') }}">
+        <span class="nav-item">
+            Pengambilan Benih
+            @if (($readyPickupCount ?? 0) > 0)
+                <span class="nav-badge nav-badge--orders">{{ $readyPickupCount }}</span>
+            @endif
+        </span>
+    </a>
+
+    <p class="nav-heading">Persediaan</p>
 
     <a href="{{ route('admin.categories.index') }}"
        class="{{ $linkClass }} {{ request()->routeIs('admin.categories.*') || request()->routeIs('admin.subcategories.*') ? $activeClass : '' }}">
@@ -72,8 +78,8 @@
     </a>
 
     <a href="{{ route('admin.stock.outs.index') }}"
-        class="{{ $linkClass }} {{ request()->routeIs('admin.stock.outs.*') ? $activeClass : '' }}">
-            <span class="nav-item">Pengajuan Keluar</span>
+       class="{{ $linkClass }} {{ request()->routeIs('admin.stock.outs.*') ? $activeClass : '' }}">
+        <span class="nav-item">Pengajuan Keluar</span>
     </a>
 
     <a href="{{ route('admin.stock.history') }}"
@@ -81,13 +87,22 @@
         <span class="nav-item">Riwayat Stok</span>
     </a>
 
-    <a class="{{ $linkClass }} nav-item {{ request()->routeIs('admin.warehouse.*') ? $activeClass : '' }}"
-   href="{{ route('admin.warehouse.index') }}">
-    Pengambilan Benih
-    @if (($readyPickupCount ?? 0) > 0)
-        <span class="nav-badge nav-badge--orders">{{ $readyPickupCount }}</span>
-    @endif
-</a>
+    <p class="nav-heading">Diseminasi</p>
+
+    <a href="{{ route('admin.diseminations.index') }}"
+       class="{{ $linkClass }} {{ request()->routeIs('admin.diseminations.index') || request()->routeIs('admin.diseminations.letter') ? $activeClass : '' }}">
+        <span class="nav-item">Buat Diseminasi</span>
+    </a>
+
+    <a href="{{ route('admin.diseminations.letters') }}"
+       class="{{ $linkClass }} {{ request()->routeIs('admin.diseminations.letters') ? $activeClass : '' }}">
+        <span class="nav-item">Surat Diseminasi</span>
+    </a>
+
+    <a href="{{ route('admin.diseminations.history') }}"
+       class="{{ $linkClass }} {{ request()->routeIs('admin.diseminations.history') || request()->routeIs('admin.diseminations.show') ? $activeClass : '' }}">
+        <span class="nav-item">Riwayat Diseminasi</span>
+    </a>
 @endif
 
 <p class="nav-heading">Laporan</p>
@@ -102,7 +117,23 @@
     <span class="nav-item">Laporan Stok</span>
 </a>
 
-<p class="nav-heading">Lainnya</p>
+@if (auth()->user()->isPetugasLayanan())
+    <p class="nav-heading">Sistem</p>
+
+    @if (auth()->user()->isSuperAdmin())
+        <a href="{{ route('admin.admins.index') }}"
+           class="{{ $linkClass }} {{ request()->routeIs('admin.admins.*') ? $activeClass : '' }}">
+            <span class="nav-item">Kelola Admin</span>
+        </a>
+    @endif
+
+    <a href="{{ route('admin.landing.edit') }}"
+       class="{{ $linkClass }} {{ request()->routeIs('admin.landing.*') ? $activeClass : '' }}">
+        <span class="nav-item">Landing Page</span>
+    </a>
+@endif
+
+<p class="nav-heading">Akun</p>
 
 <a href="{{ route('profile.show') }}"
    class="{{ $linkClass }} {{ request()->routeIs('profile.*') ? $activeClass : '' }}">

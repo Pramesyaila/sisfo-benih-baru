@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\BillingController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DiseminationController;
 use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\LandingContentController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
@@ -137,16 +138,44 @@ Route::prefix('admin')
 
             Route::get('/stok/pengajuan-keluar', [StockOutController::class, 'index'])->name('stock.outs.index');
             Route::get('/stok/pengajuan-keluar/{stockOut}/cetak', [StockOutController::class, 'print'])->name('stock.outs.print');
+            Route::get('/stok/pengajuan-keluar/{stockOut}/surat', [StockOutController::class, 'signedFile'])->name('stock.outs.signed');
             Route::post('/stok/pengajuan-keluar/{stockOut}/unggah', [StockOutController::class, 'upload'])->name('stock.outs.upload');
+            Route::post('/stok/pengajuan-keluar/{stockOut}/setujui', [StockOutController::class, 'approve'])->name('stock.outs.approve');
             Route::post('/stok/pengajuan-keluar/{stockOut}/batal', [StockOutController::class, 'cancel'])->name('stock.outs.cancel');
+
+            // Lampiran dokumentasi Berita Acara (khusus pengajuan produk mati/Ayam KUB).
+            Route::get('/stok/pengajuan-keluar/{stockOut}/foto', [StockOutController::class, 'photos'])->name('stock.outs.photos');
+            Route::post('/stok/pengajuan-keluar/{stockOut}/foto', [StockOutController::class, 'uploadPhotos'])->name('stock.outs.photos.upload');
+            Route::get('/stok/pengajuan-keluar/foto/{photo}', [StockOutController::class, 'photo'])->name('stock.outs.photo');
+            Route::delete('/stok/pengajuan-keluar/foto/{photo}', [StockOutController::class, 'deletePhoto'])->name('stock.outs.photos.destroy');
+
             Route::get('/stok/riwayat/{transaction}/lampiran', [StockController::class, 'attachment'])->name('stock.attachment');
 
             Route::get('/gudang/serah-terima', [WarehouseController::class, 'index'])->name('warehouse.index');
             Route::post('/gudang/serah-terima/{order}', [WarehouseController::class, 'release'])->name('warehouse.release');
             Route::post('/gudang/serah-terima/{order}/selesai', [WarehouseController::class, 'complete'])->name('warehouse.complete');
+
+            // Diseminasi: pengeluaran produk tanpa pembayaran berdasarkan surat.
+            Route::get('/diseminasi', [DiseminationController::class, 'index'])->name('diseminations.index');
+            Route::post('/diseminasi/lanjut', [DiseminationController::class, 'proceed'])->name('diseminations.proceed');
+            Route::get('/diseminasi/surat', [DiseminationController::class, 'letterForm'])->name('diseminations.letter');
+            Route::post('/diseminasi', [DiseminationController::class, 'store'])->name('diseminations.store');
+            Route::get('/diseminasi/surat-diseminasi', [DiseminationController::class, 'letters'])->name('diseminations.letters');
+            Route::get('/diseminasi/riwayat', [DiseminationController::class, 'history'])->name('diseminations.history');
+            Route::get('/diseminasi/{disemination}', [DiseminationController::class, 'show'])->name('diseminations.show');
+            Route::get('/diseminasi/{disemination}/cetak/berita-acara', [DiseminationController::class, 'printBast'])->name('diseminations.print.bast');
+            Route::get('/diseminasi/{disemination}/cetak/formulir', [DiseminationController::class, 'printFormulir'])->name('diseminations.print.formulir');
+            Route::get('/diseminasi/{disemination}/cetak/lampiran', [DiseminationController::class, 'printLampiran'])->name('diseminations.print.lampiran');
+
+            // Pemrosesan surat diseminasi: unggah surat TTD lalu setujui.
+            Route::get('/diseminasi/{disemination}/surat-ttd', [DiseminationController::class, 'signedFile'])->name('diseminations.signed');
+            Route::post('/diseminasi/{disemination}/unggah', [DiseminationController::class, 'uploadSigned'])->name('diseminations.upload');
+            Route::post('/diseminasi/{disemination}/setujui', [DiseminationController::class, 'approve'])->name('diseminations.approve');
+            Route::post('/diseminasi/{disemination}/batal', [DiseminationController::class, 'cancel'])->name('diseminations.cancel');
         });
 
         Route::get('/laporan/stok', [ReportController::class, 'stock'])->name('reports.stock');
+        Route::get('/laporan/stok/cetak', [ReportController::class, 'printStock'])->name('reports.stock.print');
         Route::get('/laporan/penjualan', [ReportController::class, 'sales'])->name('reports.sales');
         Route::get('/laporan/penjualan/cetak', [ReportController::class, 'printSales'])->name('reports.sales.print');
     });

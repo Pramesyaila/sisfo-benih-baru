@@ -3,7 +3,7 @@
 @section('title', 'Profil Petugas')
 
 @section('content')
-<div class="max-w-3xl">
+<div>
     <div class="flex items-center justify-between gap-3 mb-4">
         <p class="text-sm text-gray-500">
             Data profil menampilkan data yang diisi pada halaman tambah petugas.

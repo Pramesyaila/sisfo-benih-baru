@@ -3,7 +3,7 @@
 @section('title', 'Kelola Landing Page Konsumen')
 
 @section('content')
-<div class="max-w-4xl">
+<div>
     <p class="text-sm text-gray-500 mb-4">
         Ubah logo, teks, dan gambar yang tampil pada halaman katalog konsumen.
         Perubahan langsung berlaku tanpa menyentuh source code.

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Storage;
 class StockTransaction extends Model
 {
     protected $fillable = [
-        'product_id', 'type', 'qty', 'stock_before', 'stock_after', 'note', 'order_id', 'user_id', 'reason', 'attachment_path', 'stock_out_id',
+        'product_id', 'type', 'qty', 'stock_before', 'stock_after', 'note', 'order_id', 'user_id', 'reason', 'attachment_path', 'stock_out_id', 'disemination_id',
     ];
 
     public function product()
@@ -29,6 +29,11 @@ class StockTransaction extends Model
 {
     return $this->belongsTo(StockOut::class);
 }
+
+    public function disemination()
+    {
+        return $this->belongsTo(Disemination::class);
+    }
 
 /**
  * URL bukti: lampiran stok (masuk / surat TTD) atau faktur penyelesaian pesanan.

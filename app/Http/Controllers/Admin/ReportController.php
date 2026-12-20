@@ -82,6 +82,37 @@ class ReportController extends Controller
 
     public function stock(Request $request)
     {
+        $data = $this->stockReportData($request);
+
+        return view('admin.reports.stock', array_merge($data, [
+            'categories' => \App\Models\Category::whereNull('parent_id')->with('children')->get(),
+        ]));
+    }
+
+    /**
+     * Tampilan khusus cetak laporan stok dengan format kertas A4.
+     */
+    public function printStock(Request $request)
+    {
+        $data = $this->stockReportData($request);
+
+        $data['categoryLabel'] = $request->filled('category')
+            ? optional(\App\Models\Category::find($request->category))->name
+            : null;
+        $data['varietyLabel'] = $request->filled('variety')
+            ? optional(\App\Models\Category::find($request->variety))->name
+            : null;
+
+        return view('admin.reports.print-stock', $data);
+    }
+
+    /**
+     * Ambil data laporan stok berdasarkan filter periode/kategori/varietas.
+     *
+     * @return array<string, mixed>
+     */
+    private function stockReportData(Request $request): array
+    {
         $from = $request->input('from', now()->startOfMonth()->toDateString());
         $to = $request->input('to', now()->toDateString());
 
@@ -94,13 +125,12 @@ class ReportController extends Controller
             ->latest()
             ->get();
 
-        return view('admin.reports.stock', [
+        return [
             'transactions' => $transactions,
             'from' => $from,
             'to' => $to,
             'totalMasuk' => $transactions->where('type', 'masuk')->sum('qty'),
             'totalKeluar' => $transactions->where('type', 'keluar')->sum('qty'),
-            'categories' => \App\Models\Category::whereNull('parent_id')->with('children')->get(),
-        ]);
+        ];
     }
 }

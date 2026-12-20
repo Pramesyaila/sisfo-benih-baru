@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#166534">
     <title>@yield('title', 'Benih & Bibit')</title>
+    @include('partials.fonts')
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -16,7 +17,7 @@
                         base: '#F8FAFC'
                     },
                     fontFamily: {
-                        sans: ['Segoe UI', 'ui-sans-serif', 'system-ui', 'sans-serif']
+                        sans: ['Poppins', 'ui-sans-serif', 'system-ui', 'sans-serif']
                     }
                 }
             }

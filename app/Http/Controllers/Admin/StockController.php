@@ -18,22 +18,40 @@ class StockController extends Controller
     public function index(Request $request)
     {
         $categories = $this->categoryTree();
+        $hasFilter = $request->hasAny(['q', 'category', 'variety', 'grade']);
 
-        $products = Product::with(['category.parent.parent'])
+        $baseQuery = Product::with(['category.parent.parent'])
             ->when($request->filled('q'), fn ($query) => $query->where('name', 'like', '%' . $request->q . '%'))
             ->when($request->filled('category'), fn ($query) => $query->whereIn('category_id', $this->categoryIds($request->category)))
             ->when($request->filled('variety'), fn ($query) => $query->whereIn('category_id', $this->categoryIds($request->variety)))
             ->when($request->filled('grade'), fn ($query) => $query->where('category_id', $request->grade))
-            ->orderBy('name')
-            ->paginate(10)
-            ->withQueryString();
+            ->orderBy('name');
 
-        return view('admin.stock.index', compact('products', 'categories'));
+        // Tiap kategori induk memiliki box daftar produknya sendiri.
+        $categoryGroups = $categories->map(function (Category $category) use ($baseQuery) {
+            $products = (clone $baseQuery)
+                ->whereIn('category_id', $category->descendantsAndSelfIds())
+                ->paginate(10, ['*'], 'page_' . $category->id)
+                ->withQueryString();
+
+            return [
+                'category' => $category,
+                'products' => $products,
+            ];
+        });
+
+        if ($hasFilter) {
+            $categoryGroups = $categoryGroups
+                ->filter(fn ($group) => $group['products']->total() > 0)
+                ->values();
+        }
+
+        return view('admin.stock.index', compact('categories', 'categoryGroups', 'hasFilter'));
     }
 
     public function history(Request $request)
     {
-        $transactions = StockTransaction::with(['product.category.parent.parent', 'user', 'stockOut.regency.province', 'order.user', 'order.completionReceipt'])
+        $transactions = StockTransaction::with(['product.category.parent.parent', 'user', 'stockOut.regency.province', 'order.user', 'order.completionReceipt', 'disemination'])
             ->when($request->filled('product_id'), fn ($query) => $query->where('product_id', $request->product_id))
             ->when($request->filled('category'), fn ($query) => $query->whereHas('product', fn ($product) => $product->whereIn('category_id', $this->categoryIds($request->category))))
             ->when($request->filled('variety'), fn ($query) => $query->whereHas('product', fn ($product) => $product->whereIn('category_id', $this->categoryIds($request->variety))))

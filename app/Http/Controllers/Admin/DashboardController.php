@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Disemination;
+use App\Models\DiseminationItem;
 use App\Models\Order;
 use App\Models\PaymentProof;
 use App\Models\Product;
@@ -82,16 +84,40 @@ $data['distributionStats'] = [
     'Produk Mati' => (int) $outgoing()->where('reason', 'mati')->sum('qty'),
 ];
 
-$data['regencyChart'] = StockOut::query()
+// Distribusi per kabupaten/kota berasal dari dua jalur:
+// 1. Pengajuan stok keluar manual dengan alasan diseminasi.
+// 2. Surat diseminasi baru yang sudah disetujui.
+$manualRegencies = StockOut::query()
     ->join('regencies', 'regencies.id', '=', 'stock_outs.regency_id')
     ->where('stock_outs.status', StockOut::STATUS_DONE)
     ->where('stock_outs.reason', 'diseminasi')
     ->when($from, fn ($q) => $q->where('stock_outs.completed_at', '>=', $from))
     ->selectRaw('regencies.name as label, SUM(stock_outs.qty) as total')
     ->groupBy('regencies.id', 'regencies.name')
-    ->orderByDesc('total')
-    ->limit(10)
-    ->get();
+    ->pluck('total', 'label');
+
+$diseminationRegencies = DiseminationItem::query()
+    ->join('diseminations', 'diseminations.id', '=', 'disemination_items.disemination_id')
+    ->join('regencies', 'regencies.id', '=', 'diseminations.regency_id')
+    ->where('diseminations.status', Disemination::STATUS_DONE)
+    ->when($from, fn ($q) => $q->where('diseminations.approved_at', '>=', $from))
+    ->selectRaw('regencies.name as label, SUM(disemination_items.qty) as total')
+    ->groupBy('regencies.id', 'regencies.name')
+    ->pluck('total', 'label');
+
+$regencyTotals = [];
+foreach ([$manualRegencies, $diseminationRegencies] as $rows) {
+    foreach ($rows as $label => $total) {
+        $regencyTotals[$label] = ($regencyTotals[$label] ?? 0) + (int) $total;
+    }
+}
+
+arsort($regencyTotals);
+
+$data['regencyChart'] = collect($regencyTotals)
+    ->take(10)
+    ->map(fn ($total, $label) => (object) ['label' => $label, 'total' => (int) $total])
+    ->values();
 
 $data['topProducts'] = $outgoing()
     ->where(fn ($q) => $q->whereNull('reason')->orWhere('reason', '!=', 'mati'))

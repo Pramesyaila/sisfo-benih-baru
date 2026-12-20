@@ -135,6 +135,9 @@
     @if ($t->stockOut?->regency)
         {{ $t->stockOut->regency->name }}, {{ $t->stockOut->regency->province->name }}
         @if ($t->stockOut->second_name)<span class="block text-xs text-gray-400">{{ $t->stockOut->second_name }}</span>@endif
+    @elseif ($t->disemination)
+        Diseminasi &middot; {{ $t->disemination->second_name }}
+        <span class="block text-xs text-gray-400">{{ $t->disemination->letter_number }}</span>
     @elseif ($t->order)
         {{ $t->order->user->name ?? '-' }}
         <span class="block text-xs text-gray-400">{{ collect([$t->order->user->domisili ?? null, $t->order->user->provinsi ?? null])->filter()->implode(', ') ?: '-' }}</span>
@@ -148,6 +151,8 @@
     <a href="{{ $url }}" target="_blank" class="text-primary-dark hover:underline">Lihat</a>
 @elseif ($t->order_id)
     <span class="text-xs text-gray-400">Menunggu faktur</span>
+@elseif ($t->disemination)
+    <a href="{{ route('admin.diseminations.print.bast', $t->disemination) }}" target="_blank" class="text-primary-dark hover:underline">Berita Acara</a>
 @else
     <span class="text-gray-400">-</span>
 @endif

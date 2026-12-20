@@ -27,7 +27,7 @@
         </select>
     </div>
     <button class="bg-primary text-white px-4 py-2 rounded-md text-sm hover:bg-primary-dark">Tampilkan</button>
-    <button type="button" onclick="window.print()" class="bg-accent text-primary-dark px-4 py-2 rounded-md text-sm font-semibold hover:brightness-95">🖨️ Cetak</button>
+    <a href="{{ route('admin.reports.stock.print', request()->query()) }}" target="_blank" class="bg-accent text-primary-dark px-4 py-2 rounded-md text-sm font-semibold hover:brightness-95">Cetak</a>
 </form>
 
 <div class="grid grid-cols-2 gap-4 mb-4">

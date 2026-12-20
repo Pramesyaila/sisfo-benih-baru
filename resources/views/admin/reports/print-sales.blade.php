@@ -14,33 +14,37 @@
     <title>Laporan Penjualan &amp; Distribusi</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        body { font-family: 'Times New Roman', Times, serif; color: #000; }
-        .report-page { max-width: 100%; padding: 1.5cm; background: #fff; }
+        body {
+            font-family: Calibri, 'Carlito', 'Segoe UI', Arial, sans-serif;
+            font-size: 12pt;
+            color: #000;
+        }
+        .report-page { max-width: 100%; padding: 1.5cm; background: #fff; font-size: 12pt; }
 
         .report-header {
             border-bottom: 3px double #000;
             padding-bottom: 10px;
             margin-bottom: 16px;
         }
-        .report-title { font-size: 15px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-        .report-subtitle { font-size: 12px; margin-top: 2px; }
+        .report-title { font-size: 12pt; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+        .report-subtitle { font-size: 12pt; margin-top: 2px; }
 
-        .report-meta { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 11px; }
+        .report-meta { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 12pt; }
         .report-meta dt { font-weight: 700; }
         .report-meta dd { margin: 0 0 2px; }
 
-        .report-summary { width: 100%; border-collapse: collapse; margin: 12px 0 18px; font-size: 12px; }
+        .report-summary { width: 100%; border-collapse: collapse; margin: 12px 0 18px; font-size: 12pt; }
         .report-summary th, .report-summary td { border: 1px solid #000; padding: 6px 10px; }
         .report-summary th { background: #F1F5F9; text-align: left; }
         .report-summary td.value { text-align: right; font-weight: 700; }
 
-        .report-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+        .report-table { width: 100%; border-collapse: collapse; font-size: 12pt; }
         .report-table thead th {
             border: 1px solid #000;
             background: #F1F5F9;
             padding: 7px 6px;
             text-align: left;
-            font-size: 10px;
+            font-size: 12pt;
             text-transform: uppercase;
             letter-spacing: .03em;
         }
@@ -50,7 +54,7 @@
         .report-table tfoot td { border: 1px solid #000; padding: 7px 6px; font-weight: 700; background: #F8FAFC; }
 
         .report-signature { margin-top: 28px; display: flex; justify-content: flex-end; }
-        .report-signature__box { width: 260px; text-align: center; font-size: 11px; }
+        .report-signature__box { width: 260px; text-align: center; font-size: 12pt; }
 
         @page { size: A4 landscape; margin: 1cm; }
 
@@ -134,9 +138,9 @@
                     <td>
                         {{ $order->order_number }}
                         @if ($order->invoice)
-                            <br><span style="font-size: 9px">{{ $order->invoice->invoice_number }}</span>
+                            <br><span style="font-size: 12pt">{{ $order->invoice->invoice_number }}</span>
                         @elseif ($order->billing)
-                            <br><span style="font-size: 9px">{{ $order->billing->bill_number }}</span>
+                            <br><span style="font-size: 12pt">{{ $order->billing->bill_number }}</span>
                         @endif
                     </td>
                     <td>{{ $order->user->name }}</td>

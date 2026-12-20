@@ -26,7 +26,7 @@ Saya yang bertanda tangan di bawah ini:</p>
 
 <p class="mt-4">Dengan ini mengajukan permohonan benih/bibit/produk hasil pertanian dengan rincian sebagai berikut:</p>
 
-<table class="mt-3 w-full border-collapse border border-black text-xs">
+<table class="mt-3 w-full border-collapse border border-black" style="font-size: 12pt;">
     <thead>
         <tr class="text-center">
             <th class="border border-black p-1 w-8">No.</th>

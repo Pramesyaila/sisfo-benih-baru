@@ -40,7 +40,7 @@
         margin: 0;
         background: var(--paper);
         color: var(--ink);
-        font-family: "Segoe UI", "ui-sans-serif", system-ui, sans-serif;
+        font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
         font-size: var(--text-md);
         line-height: 1.6;
         -webkit-font-smoothing: antialiased;
@@ -66,7 +66,7 @@
     .detail-title,
     .profile-hero__name,
     .auth-card__title {
-        font-family: "Segoe UI", "ui-sans-serif", system-ui, sans-serif;
+        font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
         letter-spacing: -.035em;
     }
 
@@ -864,7 +864,7 @@
     .auth-aside { position: relative; display: flex; min-height: 500px; flex-direction: column; justify-content: space-between; padding: 2rem; color: #FFFFFF; background: var(--forest-950); border-radius: 20px; overflow: hidden; }
     .auth-aside::after { content: ""; position: absolute; width: 270px; height: 270px; right: -110px; bottom: -90px; border: 1px solid rgba(234, 179, 8, .3); border-radius: 50%; }
     .auth-aside__eyebrow { position: relative; z-index: 1; color: var(--gold-300); font-size: var(--text-xs); font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
-    .auth-aside__title { position: relative; z-index: 1; max-width: 330px; margin: .75rem 0 .7rem; color: #FFFFFF; font-family: "Segoe UI", "ui-sans-serif", system-ui, sans-serif; font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.02; letter-spacing: -.04em; }
+    .auth-aside__title { position: relative; z-index: 1; max-width: 330px; margin: .75rem 0 .7rem; color: #FFFFFF; font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif; font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.02; letter-spacing: -.04em; }
     .auth-aside__copy { position: relative; z-index: 1; max-width: 310px; margin: 0; color: rgba(255,255,255,.68); font-size: var(--text-sm); }
     .auth-aside__art { position: relative; z-index: 1; display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-top: 2rem; color: rgba(254, 249, 195, .75); }
     .auth-aside__art small { color: rgba(255,255,255,.55); font-size: var(--text-xs); }

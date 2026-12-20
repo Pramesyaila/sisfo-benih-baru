@@ -11,11 +11,39 @@
     <title>Faktur {{ $invoice->invoice_number }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        body { font-family: 'Times New Roman', Times, serif; }
+        @page { size: A4; margin: 0; }
+        body {
+            font-family: Calibri, 'Carlito', 'Segoe UI', Arial, sans-serif;
+            font-size: 12pt;
+            background: #e5e7eb;
+            color: #000;
+        }
+        .print-page {
+            width: 210mm;
+            min-height: 297mm;
+            max-width: 210mm;
+            margin: 30px auto;
+            padding: 20mm;
+            box-sizing: border-box;
+            background: #fff;
+            font-size: 12pt;
+            line-height: 1.5;
+        }
+        .print-page .text-xs,
+        .print-page .text-sm {
+            font-size: 12pt !important;
+        }
         @media print {
             .no-print { display: none !important; }
-            body { margin: 0; }
-            .print-page { box-shadow: none !important; margin: 0 !important; max-width: 100% !important; }
+            body { margin: 0; background: #fff; }
+            .print-page {
+                box-shadow: none !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                min-height: auto;
+                padding: 20mm;
+            }
         }
     </style>
 </head>
@@ -25,7 +53,7 @@
     <a href="javascript:history.back()" class="bg-white border px-4 py-2 rounded-md shadow-lg hover:bg-gray-50 text-sm">← Kembali</a>
 </div>
 
-<div class="print-page max-w-3xl mx-auto bg-white p-10 my-8 shadow-lg text-sm leading-relaxed text-black">
+<div class="print-page bg-white shadow-lg text-black">
     <div class="flex justify-between items-start border-b-2 border-black pb-3">
         <div>
             <p class="font-bold uppercase text-xs">Instansi Pemerintah</p>

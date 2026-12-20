@@ -7,6 +7,8 @@ use App\Models\Category;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\Province;
+use App\Models\Regency;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -32,6 +34,7 @@ class OrderWorkflowTest extends TestCase
         parent::setUp();
 
         Storage::fake('public');
+        Storage::fake('local');
 
         $padi = Category::create(['name' => 'Padi', 'slug' => 'padi']);
         $sawah = Category::create([
@@ -303,6 +306,7 @@ class OrderWorkflowTest extends TestCase
             ->post(route('admin.stock.in', $this->product), [
                 'qty' => 5,
                 'note' => 'Penambahan stok produksi 2026.',
+                'attachment' => UploadedFile::fake()->create('bukti-stok.pdf', 120, 'application/pdf'),
             ])
             ->assertSessionHasNoErrors();
 
@@ -317,14 +321,32 @@ class OrderWorkflowTest extends TestCase
 
     public function test_stock_out_cannot_exceed_available_stock(): void
     {
+        $province = Province::create(['name' => 'Jawa Barat']);
+        $regency = Regency::create([
+            'province_id' => $province->id,
+            'name' => 'Kabupaten Bogor',
+        ]);
+
         $this->actingAs($this->gudang)
             ->post(route('admin.stock.out', $this->product), [
+                'reason' => 'diseminasi',
                 'qty' => 999,
-                'note' => 'Pengujian batas stok.',
+                'letter_date' => '2026-12-21',
+                'regency_id' => $regency->id,
+                'purpose' => 'Pengujian batas stok.',
+                'first_name' => 'Haryo Radianto',
+                'first_position' => 'Kepala UPBS',
+                'first_address' => 'Jl. Tentara Pelajar No. 10, Bogor',
+                'second_name' => 'Moh. Baharuddin',
+                'second_position' => 'Ketua Kelompok Tani',
+                'second_address' => 'Desa Sukamaju, Kabupaten Bogor',
+                'knows_name' => 'Muh. Amiruddin Thamrin',
+                'knows_position' => 'Plt. Kepala Bidang Penangkar',
             ])
             ->assertSessionHas('error');
 
         $this->assertSame(10, $this->product->fresh()->stock);
+        $this->assertDatabaseCount('stock_outs', 0);
     }
 
     public function test_admin_account_only_accepts_internal_roles(): void

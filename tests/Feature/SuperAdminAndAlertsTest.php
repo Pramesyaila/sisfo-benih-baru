@@ -365,6 +365,21 @@ class SuperAdminAndAlertsTest extends TestCase
         $response->assertSee('Harga');
         $response->assertSee('@media print');
         $response->assertSee('report-signature', false);
+        $response->assertSee('Calibri', false);
+        $response->assertSee('font-size: 12pt', false);
+        $response->assertSee('size: A4', false);
+    }
+
+    public function test_printable_stock_report_page_uses_a4_calibri_12pt(): void
+    {
+        $response = $this->actingAs($this->layanan)
+            ->get(route('admin.reports.stock.print'));
+
+        $response->assertOk();
+        $response->assertSee('Laporan Stok Masuk', false);
+        $response->assertSee('Calibri', false);
+        $response->assertSee('font-size: 12pt', false);
+        $response->assertSee('size: A4', false);
     }
 
     // 8. Tampilan responsif.

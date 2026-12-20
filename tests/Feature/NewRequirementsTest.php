@@ -354,6 +354,9 @@ class NewRequirementsTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Kabupaten Bogor');
+        $response->assertSee('Calibri', false);
+        $response->assertSee('font-size: 12pt', false);
+        $response->assertSee('size: A4', false);
     }
 
     // 13. Edit/hapus mewajibkan password.
@@ -516,6 +519,9 @@ class NewRequirementsTest extends TestCase
         $download = $this->actingAs($this->konsumen)->get(route('orders.invoice', $order));
         $download->assertOk();
         $download->assertSee($invoice->invoice_number);
+        $download->assertSee('Calibri', false);
+        $download->assertSee('font-size: 12pt', false);
+        $download->assertSee('size: A4', false);
 
         // Konsumen lain tidak boleh mengunduh faktur milik orang lain.
         $other = User::factory()->create(['role' => User::ROLE_KONSUMEN]);

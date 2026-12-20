@@ -11,20 +11,22 @@
     }
 
     body {
-        font-family: "Times New Roman", Times, serif;
+        font-family: Calibri, 'Carlito', 'Segoe UI', Arial, sans-serif;
+        font-size: 12pt;
         background: #e5e7eb;
         margin: 0;
         padding: 0;
     }
 
     .print-page {
+        width: 210mm;
         max-width: 210mm;
         margin: 30px auto;
         background: #fff;
         padding: 20mm;
         box-sizing: border-box;
         box-shadow: 0 0 10px rgba(0,0,0,.15);
-        font-size: 13pt;
+        font-size: 12pt;
         line-height: 1;
     }
 
@@ -52,6 +54,7 @@
         }
     }
 </style>
+    @stack('styles')
 </head>
 <body>
     <div class="no-print fixed top-4 right-4 z-10">

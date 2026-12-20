@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Dashboard Admin')</title>
+    @include('partials.fonts')
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -13,13 +14,16 @@
                         primary: { DEFAULT: '#16A34A', dark: '#166534' },
                         accent: { DEFAULT: '#EAB308', light: '#FEF9C3' },
                         base: '#F8FAFC',
+                    },
+                    fontFamily: {
+                        sans: ['Poppins', 'ui-sans-serif', 'system-ui', 'sans-serif']
                     }
                 }
             }
         }
     </script>
     <style>
-        body { background-color: #F8FAFC; }
+        body { background-color: #F8FAFC; font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif; }
         .badge { display: inline-flex; align-items: center; padding: .25rem .5rem; border-radius: 9999px; font-size: .7rem; font-weight: 700; white-space: nowrap; }
         .nav-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.25rem; height: 1.25rem; padding: 0 .3rem; margin-left: auto; border-radius: 9999px; font-size: .65rem; font-weight: 800; }
         .nav-badge--orders { background: #EAB308; color: #166534; }

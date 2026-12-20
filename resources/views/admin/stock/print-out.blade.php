@@ -9,14 +9,12 @@
 @endphp
 
 @section('content')
-{{-- Kop surat. Logo bisa ditambahkan dengan <img src="{{ asset('images/logo.png') }}"> di sebelah kiri. --}}
-<div class="text-center border-b-4 border-double border-black pb-2">
-    <p class="font-bold" style="font-size: 12pt; line-height: 1.3;">KEMENTERIAN PERTANIAN<br>
-    BADAN PERAKITAN DAN MODERNISASI PERTANIAN<br>
-    BALAI BESAR PENGEMBANGAN DAN PENERAPAN MODERNISASI PERTANIAN</p>
-    <p style="font-size: 9pt;">JALAN TENTARA PELAJAR NO 10, BOGOR 16114 TELEPON (0251) 2000199<br>
-    WEBSITE : https://penerapan.brmp.pertanian.go.id, E-Mail: brmp.penerapan@pertanian.go.id</p>
-</div>
+@include('partials.kop-surat', [
+    'line2' => 'BADAN PERAKITAN DAN MODERNISASI PERTANIAN',
+    'line3' => 'BALAI BESAR PENGEMBANGAN DAN PENERAPAN MODERNISASI PERTANIAN',
+    'address' => 'JALAN TENTARA PELAJAR NO 10, BOGOR 16114 TELEPON (0251) 2000199',
+    'website' => 'WEBSITE : https://penerapan.brmp.pertanian.go.id, E-Mail: brmp.penerapan@pertanian.go.id',
+])
 
 <div class="text-center mt-6">
     <p class="font-bold underline">BERITA ACARA SERAH TERIMA BARANG</p>

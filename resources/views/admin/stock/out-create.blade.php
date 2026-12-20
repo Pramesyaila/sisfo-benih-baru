@@ -3,14 +3,14 @@
 @section('title', 'Pengajuan Stok Keluar')
 
 @section('content')
-<div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 max-w-3xl">
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
     <div class="mb-5">
         <h3 class="text-lg font-bold text-primary-dark">Pengajuan Stok Keluar</h3>
         <p class="text-xs text-gray-500 mt-1">{{ $product->name }} &middot; stok saat ini {{ $product->stock }} {{ $product->packaging_unit }}</p>
         @if ($product->category)
             <p class="text-xs text-gray-400 mt-0.5">{{ str_replace(' → ', ' › ', $product->category->full_path) }}</p>
         @endif
-        <p class="text-xs text-gray-500 mt-2">Setelah disimpan, surat dapat dicetak. Stok baru berkurang setelah surat yang sudah ditandatangani diunggah.</p>
+        <p class="text-xs text-gray-500 mt-2">Setelah disimpan, surat dapat dicetak. Stok baru berkurang setelah surat yang sudah ditandatangani diunggah dan disetujui di halaman Pengajuan Keluar.</p>
     </div>
 
     <form method="POST" action="{{ route('admin.stock.out', $product) }}" class="space-y-4">
@@ -115,7 +115,7 @@
 
         <div class="flex justify-end gap-2 pt-2">
             <a href="{{ route('admin.stock.index') }}" class="px-4 py-2 rounded-md border border-gray-300 text-sm">Batal</a>
-            <button class="px-4 py-2 rounded-md bg-primary text-white text-sm font-semibold hover:bg-primary-dark">Simpan &amp; Buat Surat</button>
+            <button class="px-4 py-2 rounded-md bg-primary text-white text-sm font-semibold hover:bg-primary-dark">Simpan &amp; Siapkan Surat</button>
         </div>
     </form>
 </div>
