@@ -4,7 +4,7 @@
 
 @php
     $itemTexts = $disemination->items
-        ->map(fn ($item) => $item->product_name . ' sebanyak ' . number_format($item->qty, 0, ',', '.') . ' ' . $item->unit)
+        ->map(fn ($item) => $item->product_name . ' sebanyak ' . number_format($item->qty, 0, ',', '.') . ' ' . $item->unit . ($item->kelompok_tani ? ' untuk Kelompok Tani ' . $item->kelompok_tani : ''))
         ->values();
 
     if ($itemTexts->count() > 1) {

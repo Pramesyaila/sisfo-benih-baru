@@ -37,8 +37,7 @@
     @if (request()->hasAny(['q', 'category', 'variety', 'grade']))
         <a href="{{ route('admin.stock.index') }}" class="px-3 py-2 rounded-md text-sm text-gray-500 hover:text-primary-dark">Reset</a>
     @endif
-    <a href="{{ route('admin.stock.outs.index') }}" class="ml-auto bg-base border border-gray-200 px-4 py-2 rounded-md text-sm hover:border-primary">Pengajuan Keluar</a>
-    <a href="{{ route('admin.stock.history') }}" class="bg-primary text-white px-4 py-2 rounded-md text-sm hover:bg-primary-dark">Lihat Riwayat Stok &rarr;</a>
+
 </form>
 
 @forelse($categoryGroups as $group)

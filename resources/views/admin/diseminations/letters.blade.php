@@ -19,7 +19,6 @@
 @php
     $statusOptions = [
         'menunggu_ttd' => 'Menunggu Surat TTD',
-        'menunggu_persetujuan' => 'Menunggu Persetujuan',
         'selesai' => 'Selesai',
         'dibatalkan' => 'Dibatalkan',
     ];
@@ -62,7 +61,7 @@
                         <a href="{{ route('admin.diseminations.show', $d) }}" class="block text-xs text-primary-dark hover:underline mt-0.5">Detail</a>
                     </td>
                     <td class="px-4 py-3">
-                        {{ $d->second_name }}
+                        {{ $d->second_name ?: $d->kepada }}
                         @if ($d->regency)
                             <span class="block text-xs text-gray-400">{{ $d->regency->name }}, {{ $d->province->name ?? '-' }}</span>
                         @endif
@@ -78,50 +77,22 @@
                     </td>
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap items-center gap-2">
-                            <a href="{{ route('admin.diseminations.print.bast', $d) }}" target="_blank" class="text-primary-dark hover:underline">Berita Acara</a>
-                            <a href="{{ route('admin.diseminations.print.formulir', $d) }}" target="_blank" class="text-primary-dark hover:underline">Formulir</a>
-
-                            @if ($d->isWaitingSigned())
-                                <form method="POST" action="{{ route('admin.diseminations.upload', $d) }}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2"
-                                      data-confirm-title="Unggah surat TTD?"
-                                      data-confirm-message="Stok belum berkurang. Surat akan menunggu persetujuan sebelum stok dikurangi."
-                                      data-confirm-button="Unggah">
-                                    @csrf
-                                    <input type="file" name="signed_file" required accept=".pdf,.jpg,.jpeg,.png" class="text-xs w-40" aria-label="File surat TTD {{ $d->letter_number }}">
-                                    <button class="bg-primary text-white px-3 py-1.5 rounded-md text-xs hover:bg-primary-dark">Unggah</button>
-                                </form>
-
-                                <form method="POST" action="{{ route('admin.diseminations.cancel', $d) }}"
-                                      data-confirm-title="Batalkan surat diseminasi?"
-                                      data-confirm-message="Surat dibatalkan dan stok tidak berubah."
-                                      data-confirm-button="Batalkan"
-                                      data-confirm-tone="danger">
-                                    @csrf
-                                    <button class="text-red-600 hover:underline text-xs">Batalkan</button>
-                                </form>
-                            @elseif ($d->isAwaitingApproval())
-                                @if ($d->signed_file_path)
-                                    <a href="{{ route('admin.diseminations.signed', $d) }}" target="_blank" class="text-primary-dark hover:underline">Lihat Surat TTD</a>
+                            @if ($d->request_file_path)
+                                <a href="{{ route('admin.diseminations.request.file', $d) }}" target="_blank" class="text-primary-dark hover:underline">Permohonan</a>
+                            @endif
+                            @foreach (['persetujuan' => ['Persetujuan', 'lampiran'], 'bast' => ['BAST', 'bast'], 'formulir' => ['Formulir', 'formulir']] as $key => [$label, $print])
+                                @if ($d->{\App\Models\Disemination::SIGNED[$key]})
+                                    <a href="{{ route('admin.diseminations.signed', [$d, 'doc' => $key]) }}" target="_blank" class="text-primary-dark font-medium hover:underline">{{ $label }} (TTD)</a>
+                                @elseif ($key !== 'bast' || $d->second_name)
+                                    <a href="{{ route('admin.diseminations.print.' . $print, $d) }}" target="_blank" class="text-gray-500 hover:underline">{{ $label }} (draf)</a>
                                 @endif
-
-                                <form method="POST" action="{{ route('admin.diseminations.approve', $d) }}"
-                                      data-confirm-title="Setujui surat diseminasi?"
-                                      data-confirm-message="Stok seluruh produk pada surat ini akan dikurangi sekarang."
-                                      data-confirm-button="Setujui">
-                                    @csrf
-                                    <button class="bg-primary text-white px-3 py-1.5 rounded-md text-xs font-semibold hover:bg-primary-dark">Setujui</button>
+                            @endforeach
+                            <a href="{{ route('admin.diseminations.show', $d) }}" class="bg-primary text-white px-3 py-1.5 rounded-md text-xs">Kelola dokumen</a>
+                           
+                            @if ($d->canBeCancelled())
+                                <form method="POST" action="{{ route('admin.diseminations.cancel', $d) }}" data-confirm-title="Batalkan?" data-confirm-message="Stok tidak berubah." data-confirm-button="Batalkan" data-confirm-tone="danger">
+                                    @csrf <button class="text-red-600 text-xs">Batalkan</button>
                                 </form>
-
-                                <form method="POST" action="{{ route('admin.diseminations.cancel', $d) }}"
-                                      data-confirm-title="Batalkan surat diseminasi?"
-                                      data-confirm-message="Surat dibatalkan dan stok tidak berubah."
-                                      data-confirm-button="Batalkan"
-                                      data-confirm-tone="danger">
-                                    @csrf
-                                    <button class="text-red-600 hover:underline text-xs">Batalkan</button>
-                                </form>
-                            @elseif ($d->signed_file_path)
-                                <a href="{{ route('admin.diseminations.signed', $d) }}" target="_blank" class="text-primary-dark hover:underline">Lihat Surat TTD</a>
                             @endif
                         </div>
                     </td>

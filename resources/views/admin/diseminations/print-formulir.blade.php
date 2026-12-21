@@ -111,7 +111,7 @@
             <tr>
                 <td class="form-cell" style="text-align: center;">{{ $loop->iteration }}</td>
                 <td class="form-cell" style="text-align: center;">{{ $disemination->pickupDateLabel() }}</td>
-                <td class="form-cell">{{ $item->product_name }}</td>
+                <td class="form-cell">{{ $item->product_name }}{{ $item->kelompok_tani ? ' (' . $item->kelompok_tani . ')' : '' }}</td>
                 <td class="form-cell" style="text-align: center;">{{ number_format($item->qty, 0, ',', '.') }}</td>
                 <td class="form-cell" style="text-align: center;">{{ $item->unit ?: '-' }}</td>
             </tr>
