@@ -37,6 +37,26 @@ class Disemination extends Model
         12 => 'Desember',
     ];
 
+    public const DEFAULT_CONTACT = 'Sdri. Riri Rizki Chairiyah (HP/WA: 0811-1179-351)';
+
+    public const SIGNED = ['persetujuan' => 'signed_persetujuan_path', 'bast' => 'signed_file_path', 'formulir' => 'signed_formulir_path'];
+
+    public const FORMS = [
+        'bast' => [
+            'first_name' => 'Nama Pihak Pertama', 'first_position' => 'Jabatan Pihak Pertama',
+            'first_address' => 'Alamat Pihak Pertama', 'first_nip' => 'NIP Pihak Pertama',
+            'second_name' => 'Nama Pihak Kedua', 'second_position' => 'Jabatan Pihak Kedua',
+            'second_address' => 'Alamat Pihak Kedua', 'second_nip' => 'NIP Pihak Kedua',
+            'knows_name' => 'Nama yang mengetahui', 'knows_position' => 'Jabatan yang mengetahui', 'knows_nip' => 'NIP yang mengetahui',
+        ],
+        'formulir' => [
+            'requester_name' => 'Nama Pemohon', 'division' => 'Divisi',
+            'pj_name' => 'Penanggung Jawab Kegiatan', 'pj_nip' => 'NIP Penanggung Jawab',
+            'manager_name' => 'Manajer Gudang dan Pemasaran', 'manager_nip' => 'NIP Manajer',
+            'warehouse_officer_name' => 'Petugas Gudang Benih', 'warehouse_officer_nip' => 'NIP Petugas',
+        ],
+    ];
+
     protected $fillable = [
         'letter_number', 'sifat', 'hal', 'event_date', 'province_id', 'regency_id', 'status',
         'signed_file_path', 'signed_uploaded_at', 'approved_by', 'approved_at',
@@ -46,7 +66,8 @@ class Disemination extends Model
         'request_number', 'requester_name', 'division',
         'pj_name', 'pj_nip', 'manager_name', 'manager_nip',
         'warehouse_officer_name', 'warehouse_officer_nip',
-        'created_by',
+        'created_by', 'request_file_path', 'kepada', 'contact_person',
+        'signed_persetujuan_path', 'signed_formulir_path',
     ];
 
     protected $casts = [
@@ -179,6 +200,15 @@ class Disemination extends Model
     {
         return $this->warehouse_officer_name ?: $this->creator?->name;
     }
+    public function isFullySigned(): bool
+{
+    $usesFormulir = collect(array_keys(self::FORMS['formulir']))
+        ->contains(fn ($field) => filled($this->$field));
+
+    return $this->signed_persetujuan_path
+        && $this->signed_file_path
+        && (! $usesFormulir || $this->signed_formulir_path);
+}
 
     private function numberInWords(int $number): string
     {

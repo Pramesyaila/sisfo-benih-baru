@@ -1,19 +1,19 @@
 @extends('layouts.admin')
 
-@section('title', 'Data Surat Diseminasi')
+@section('title', 'Data Persetujuan Permohonan')
 
 @section('content')
 <div>
     <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
         <div>
-            <h2 class="text-lg font-bold text-primary-dark">Data Surat Diseminasi</h2>
-            <p class="text-sm text-gray-500 mt-1">Lengkapi data surat. Setelah disimpan, Berita Acara Serah Terima Barang, Formulir Penggunaan Benih/Bibit, dan Lampiran Persetujuan Permohonan Benih Padi dapat dicetak. Stok belum berkurang sampai surat TTD diunggah dan disetujui di menu Surat Diseminasi.</p>
+            <h2 class="text-lg font-bold text-primary-dark">Data Persetujuan Permohonan</h2>
+            <p class="text-sm text-gray-500 mt-1">BAST dan Formulir diisi di halaman berikutnya.</p>
         </div>
-        <a href="{{ route('admin.diseminations.index') }}" class="bg-base border border-gray-200 px-4 py-2 rounded-md text-sm hover:border-primary">&larr; Ubah Pilihan Produk</a>
+        <a href="{{ $disemination ? route('admin.diseminations.show', $disemination) : route('admin.diseminations.index') }}" class="bg-base border border-gray-200 px-4 py-2 rounded-md text-sm hover:border-primary">Kembali</a>
     </div>
 
     @php
-        $hasStockIssue = collect($rows)->contains(fn ($row) => $row['qty'] > $row['product']->stock);
+        $hasStockIssue = ! $disemination && collect($rows)->contains(fn ($row) => $row['qty'] > $row['product']->stock);
     @endphp
 
     @if ($hasStockIssue)
@@ -37,7 +37,7 @@
                     <tr>
                         <td class="px-4 py-3">{{ $loop->iteration }}</td>
                         <td class="px-4 py-3">
-                            <span class="font-medium">{{ $row['product']->name }}</span>
+                            <span class="font-medium">{{ $row['product']->name }}{{ $row['group'] ? ' (' . $row['group'] . ')' : '' }}</span>
                             <span class="block text-xs text-gray-400 mt-0.5">{{ str_replace(' → ', ' › ', $row['product']->category?->full_path ?? '-') }}</span>
                         </td>
                         <td class="px-4 py-3 {{ $row['qty'] > $row['product']->stock ? 'text-red-600 font-semibold' : '' }}">
@@ -50,22 +50,24 @@
         </table>
     </div>
 
-    <form method="POST" action="{{ route('admin.diseminations.store') }}" class="space-y-4">
+    <form method="POST" action="{{ $disemination ? route('admin.diseminations.update', $disemination) : route('admin.diseminations.store') }}" class="space-y-4">
         @csrf
+        @if ($disemination) @method('PUT') <p class="text-sm text-red-600">Menyimpan perubahan akan menghapus surat TTD yang sudah diunggah.</p> @endif
+        @if ($errors->any()) <p class="text-sm text-red-600">{{ $errors->first() }}</p> @endif
 
         <fieldset class="bg-white border border-gray-200 rounded-lg p-4 space-y-3">
             <legend class="px-2 text-sm font-semibold text-primary-dark">Data Surat</legend>
             <div class="grid md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium mb-1" for="letter_number">Nomor Surat</label>
-                    <input type="text" id="letter_number" name="letter_number" value="{{ old('letter_number') }}"
+                    <input type="text" id="letter_number" name="letter_number" value="{{ old('letter_number', $disemination?->letter_number) }}"
                            placeholder="Contoh: B-2608.1TP.030/H/12/2026/2026"
                            class="w-full rounded-md border-gray-300 px-3 py-2 border text-sm">
                     <p class="text-xs text-gray-400 mt-1">Kosongkan untuk nomor otomatis.</p>
                 </div>
                 <div>
                     <label class="block text-sm font-medium mb-1" for="event_date">Tanggal Surat</label>
-                    <input type="date" id="event_date" name="event_date" value="{{ old('event_date', now()->toDateString()) }}" required
+                    <input type="date" id="event_date" name="event_date" value="{{ old('event_date', $disemination?->event_date->toDateString() ?? now()->toDateString()) }}" required
                            class="w-full rounded-md border-gray-300 px-3 py-2 border text-sm">
                     <p class="text-xs text-gray-400 mt-1">Hari, tanggal, bulan, dan tahun pada surat mengikuti tanggal ini.</p>
                 </div>
@@ -73,12 +75,12 @@
             <div class="grid md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium mb-1" for="sifat">Sifat</label>
-                    <input type="text" id="sifat" name="sifat" value="{{ old('sifat') }}" placeholder="Contoh: Biasa / Penting"
+                    <input type="text" id="sifat" name="sifat" value="{{ old('sifat', $disemination?->sifat) }}" placeholder="Contoh: Biasa / Penting"
                            class="w-full rounded-md border-gray-300 px-3 py-2 border text-sm">
                 </div>
                 <div>
                     <label class="block text-sm font-medium mb-1" for="hal">Hal</label>
-                    <input type="text" id="hal" name="hal" value="{{ old('hal', \App\Models\Disemination::DEFAULT_HAL) }}"
+                    <input type="text" id="hal" name="hal" value="{{ old('hal', $disemination?->hal ?? \App\Models\Disemination::DEFAULT_HAL) }}"
                            class="w-full rounded-md border-gray-300 px-3 py-2 border text-sm">
                     <p class="text-xs text-gray-400 mt-1">Bawaan: {{ \App\Models\Disemination::DEFAULT_HAL }}. Dapat diubah sesuai kebutuhan.</p>
                 </div>
@@ -90,8 +92,8 @@
             <p class="text-xs text-gray-400">Pilih lokasi distribusi untuk visualisasi di dashboard. Data ini tidak dicetak pada surat.</p>
 
             @php
-                $selectedProvince = (string) old('province_id', '');
-                $selectedRegency = (string) old('regency_id', '');
+                $selectedProvince = (string) old('province_id', $disemination?->province_id);
+                $selectedRegency = (string) old('regency_id', $disemination?->regency_id);
             @endphp
 
             <div class="grid md:grid-cols-2 gap-4">
@@ -120,95 +122,34 @@
             </div>
         </fieldset>
 
-        @php
-            $parties = [
-                'first' => ['title' => 'Pihak Pertama (Penyerah)', 'address' => true],
-                'second' => ['title' => 'Pihak Kedua (Penerima)', 'address' => true],
-                'knows' => ['title' => 'Mengetahui / Menyetujui (Berita Acara)', 'address' => false],
-            ];
-        @endphp
-
-        @foreach ($parties as $key => $party)
-            <fieldset class="bg-white border border-gray-200 rounded-lg p-4 space-y-3">
-                <legend class="px-2 text-sm font-semibold text-primary-dark">{{ $party['title'] }}</legend>
-                <div class="grid md:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-sm font-medium mb-1" for="{{ $key }}_name">Nama</label>
-                        <input type="text" id="{{ $key }}_name" name="{{ $key }}_name" value="{{ old($key . '_name') }}" required
-                               class="w-full rounded-md border-gray-300 px-3 py-2 border text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium mb-1" for="{{ $key }}_nip">NIP</label>
-                        <input type="text" id="{{ $key }}_nip" name="{{ $key }}_nip" value="{{ old($key . '_nip') }}" placeholder="Opsional"
-                               class="w-full rounded-md border-gray-300 px-3 py-2 border text-sm">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-sm font-medium mb-1" for="{{ $key }}_position">Jabatan</label>
-                    <input type="text" id="{{ $key }}_position" name="{{ $key }}_position" value="{{ old($key . '_position') }}" required
-                           class="w-full rounded-md border-gray-300 px-3 py-2 border text-sm">
-                </div>
-                @if ($party['address'])
-                    <div>
-                        <label class="block text-sm font-medium mb-1" for="{{ $key }}_address">Alamat</label>
-                        <textarea id="{{ $key }}_address" name="{{ $key }}_address" rows="2" required
-                                  class="w-full rounded-md border-gray-300 px-3 py-2 border text-sm">{{ old($key . '_address') }}</textarea>
-                    </div>
-                @endif
-            </fieldset>
-        @endforeach
-
-        <fieldset class="bg-white border border-gray-200 rounded-lg p-4 space-y-3">
-            <legend class="px-2 text-sm font-semibold text-primary-dark">Formulir Penggunaan Benih/Bibit (Lampiran)</legend>
-
-            <div class="grid md:grid-cols-3 gap-4">
-                <div>
-                    <label class="block text-sm font-medium mb-1" for="request_number">No. Permintaan</label>
-                    <input type="text" id="request_number" name="request_number" value="{{ old('request_number') }}" placeholder="Opsional"
-                           class="w-full rounded-md border-gray-300 px-3 py-2 border text-sm">
-                </div>
-                <div>
-                    <label class="block text-sm font-medium mb-1" for="requester_name">Nama Pemohon</label>
-                    <input type="text" id="requester_name" name="requester_name" value="{{ old('requester_name') }}" placeholder="Kosongkan bila sama dengan Pihak Kedua"
-                           class="w-full rounded-md border-gray-300 px-3 py-2 border text-sm">
-                </div>
-                <div>
-                    <label class="block text-sm font-medium mb-1" for="division">Divisi</label>
-                    <input type="text" id="division" name="division" value="{{ old('division') }}" placeholder="Opsional"
-                           class="w-full rounded-md border-gray-300 px-3 py-2 border text-sm">
-                </div>
-            </div>
-
-            <p class="text-xs text-gray-400">Pengesahan formulir (opsional). Bila dikosongkan, nama Penanggung Jawab Kegiatan mengikuti Pihak Pertama dan Petugas Gudang Benih mengikuti akun petugas yang login.</p>
-
-            <div class="grid md:grid-cols-3 gap-4">
-                <div class="space-y-2">
-                    <p class="text-sm font-medium">Penanggung Jawab Kegiatan</p>
-                    <input type="text" name="pj_name" value="{{ old('pj_name') }}" placeholder="Nama" aria-label="Nama Penanggung Jawab Kegiatan"
-                           class="w-full rounded-md border-gray-300 px-3 py-2 border text-sm">
-                    <input type="text" name="pj_nip" value="{{ old('pj_nip') }}" placeholder="NIP (opsional)" aria-label="NIP Penanggung Jawab Kegiatan"
-                           class="w-full rounded-md border-gray-300 px-3 py-2 border text-sm">
-                </div>
-                <div class="space-y-2">
-                    <p class="text-sm font-medium">Manajer Gudang dan Pemasaran</p>
-                    <input type="text" name="manager_name" value="{{ old('manager_name') }}" placeholder="Nama" aria-label="Nama Manajer Gudang dan Pemasaran"
-                           class="w-full rounded-md border-gray-300 px-3 py-2 border text-sm">
-                    <input type="text" name="manager_nip" value="{{ old('manager_nip') }}" placeholder="NIP (opsional)" aria-label="NIP Manajer Gudang dan Pemasaran"
-                           class="w-full rounded-md border-gray-300 px-3 py-2 border text-sm">
-                </div>
-                <div class="space-y-2">
-                    <p class="text-sm font-medium">Petugas Gudang Benih</p>
-                    <input type="text" name="warehouse_officer_name" value="{{ old('warehouse_officer_name', auth()->user()->name) }}" placeholder="Nama" aria-label="Nama Petugas Gudang Benih"
-                           class="w-full rounded-md border-gray-300 px-3 py-2 border text-sm">
-                    <input type="text" name="warehouse_officer_nip" value="{{ old('warehouse_officer_nip') }}" placeholder="NIP (opsional)" aria-label="NIP Petugas Gudang Benih"
-                           class="w-full rounded-md border-gray-300 px-3 py-2 border text-sm">
-                </div>
-            </div>
+        <fieldset class="bg-white border border-gray-200 rounded-lg p-4 grid md:grid-cols-2 gap-4 text-sm">
+            <legend class="px-2 font-semibold text-primary-dark">Tujuan, Kontak, dan Penandatangan</legend>
+            <label>Kepada (tampil setelah Yth.)
+                <input type="text" name="kepada" value="{{ old('kepada', $disemination?->kepada ?? '') }}" required class="block w-full rounded-md border border-gray-300 px-3 py-2">
+            </label>
+            <label>Nomor surat permohonan (opsional)
+                <input type="text" name="request_number" value="{{ old('request_number', $disemination?->request_number ?? '') }}" class="block w-full rounded-md border border-gray-300 px-3 py-2">
+            </label>
+            <label>Contact person
+                <input type="text" name="contact_person" value="{{ old('contact_person', $disemination?->contact_person ?? \App\Models\Disemination::DEFAULT_CONTACT) }}" required class="block w-full rounded-md border border-gray-300 px-3 py-2">
+            </label>
+            <label>Nama penandatangan
+                <input type="text" name="first_name" value="{{ old('first_name', $disemination?->first_name ?? '') }}" required class="block w-full rounded-md border border-gray-300 px-3 py-2">
+            </label>
+            <label>Jabatan penandatangan
+                <input type="text" name="first_position" value="{{ old('first_position', $disemination?->first_position ?? '') }}" required class="block w-full rounded-md border border-gray-300 px-3 py-2">
+            </label>
+            <label>Alamat penandatangan
+                <input type="text" name="first_address" value="{{ old('first_address', $disemination?->first_address ?? '') }}" required class="block w-full rounded-md border border-gray-300 px-3 py-2">
+            </label>
+            <label>NIP penandatangan (opsional)
+                <input type="text" name="first_nip" value="{{ old('first_nip', $disemination?->first_nip ?? '') }}" class="block w-full rounded-md border border-gray-300 px-3 py-2">
+            </label>
         </fieldset>
 
         <div class="flex flex-wrap justify-end gap-2 pt-1">
             <a href="{{ route('admin.diseminations.index') }}" class="px-4 py-2 rounded-md border border-gray-300 text-sm">Batal</a>
-            <button class="px-4 py-2 rounded-md bg-primary text-white text-sm font-semibold hover:bg-primary-dark">Simpan &amp; Siapkan Surat</button>
+            <button class="px-4 py-2 rounded-md bg-primary text-white text-sm font-semibold hover:bg-primary-dark">Simpan Permohonan</button>
         </div>
     </form>
 </div>

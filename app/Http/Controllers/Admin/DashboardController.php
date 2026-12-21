@@ -50,21 +50,27 @@ class DashboardController extends Controller
         } else {
             $data['stats'] = [
                 'Total Produk' => Product::count(),
-                'Stok Tersedia' => Product::sum('stock'),
-                'Stok Menipis' => Product::whereColumn('stock', '<=', 'min_stock')->count(),
+                'Produk Tersedia' => Product::where('stock', '>', 0)->count(),
+                'Stok Menipis' => Product::where('stock', '>', 0)->whereColumn('stock', '<=', 'min_stock')->count(),
                 'Produk Habis' => Product::where('stock', '<=', 0)->count(),
-                'Siap Diambil' => Order::where('status', 'siap_diambil')->count(),
-                'Selesai Bulan Ini' => Order::where('status', 'selesai')
-                    ->whereMonth('taken_at', now()->month)
-                    ->whereYear('taken_at', now()->year)
-                    ->count(),
-                'Stok Masuk Hari Ini' => StockTransaction::where('type', 'masuk')
-                    ->whereDate('created_at', today())
-                    ->sum('qty'),
-                'Menunggu Surat TTD' => StockOut::where('status', StockOut::STATUS_WAITING)->count(),
+                // 'Siap Diambil' => Order::where('status', 'siap_diambil')->count(),
+                // 'Selesai Bulan Ini' => Order::where('status', 'selesai')
+                //     ->whereMonth('taken_at', now()->month)
+                //     ->whereYear('taken_at', now()->year)
+                //     ->count(),
+                // 'Stok Masuk Hari Ini' => StockTransaction::where('type', 'masuk')
+                //     ->whereDate('created_at', today())
+                //     ->sum('qty'),
+                // 'Menunggu Surat TTD' => StockOut::where('status', StockOut::STATUS_WAITING)->count(),
             ];
 
-            $data['lowStockProducts'] = Product::whereColumn('stock', '<=', 'min_stock')->limit(8)->get();
+            $data['lowStockProducts'] = Product::whereColumn('stock', '<=', 'min_stock')->orderBy('stock')->limit(8)->get();
+
+            // Jumlah stok dipisah per satuan agar kg, batang, ekor, dst. tidak tercampur.
+            $data['stockByUnit'] = Product::where('stock', '>', 0)
+                ->selectRaw('packaging_unit, SUM(stock) as total')
+                ->groupBy('packaging_unit')
+                ->pluck('total', 'packaging_unit');
 
             $periode = in_array($request->periode, ['bulan_ini', '30_hari'], true) ? $request->periode : 'semua';
 $from = match ($periode) {
@@ -119,8 +125,39 @@ $data['regencyChart'] = collect($regencyTotals)
     ->map(fn ($total, $label) => (object) ['label' => $label, 'total' => (int) $total])
     ->values();
 
+// Top 5 provinsi tujuan diseminasi (stok keluar manual + surat diseminasi).
+$manualProvinces = StockOut::query()
+    ->join('regencies', 'regencies.id', '=', 'stock_outs.regency_id')
+    ->join('provinces', 'provinces.id', '=', 'regencies.province_id')
+    ->where('stock_outs.status', StockOut::STATUS_DONE)
+    ->where('stock_outs.reason', 'diseminasi')
+    ->when($from, fn ($q) => $q->where('stock_outs.completed_at', '>=', $from))
+    ->selectRaw('provinces.name as label, SUM(stock_outs.qty) as total')
+    ->groupBy('provinces.id', 'provinces.name')
+    ->pluck('total', 'label');
+
+$letterProvinces = DiseminationItem::query()
+    ->join('diseminations', 'diseminations.id', '=', 'disemination_items.disemination_id')
+    ->join('regencies', 'regencies.id', '=', 'diseminations.regency_id')
+    ->join('provinces', 'provinces.id', '=', 'regencies.province_id')
+    ->where('diseminations.status', Disemination::STATUS_DONE)
+    ->when($from, fn ($q) => $q->where('diseminations.approved_at', '>=', $from))
+    ->selectRaw('provinces.name as label, SUM(disemination_items.qty) as total')
+    ->groupBy('provinces.id', 'provinces.name')
+    ->pluck('total', 'label');
+
+$provinceTotals = [];
+foreach ([$manualProvinces, $letterProvinces] as $rows) {
+    foreach ($rows as $label => $total) {
+        $provinceTotals[$label] = ($provinceTotals[$label] ?? 0) + (int) $total;
+    }
+}
+arsort($provinceTotals);
+$data['provinceChart'] = collect($provinceTotals)->take(5);
+
+// Terlaris = hanya dari penjualan (pesanan), bukan diseminasi atau produk mati.
 $data['topProducts'] = $outgoing()
-    ->where(fn ($q) => $q->whereNull('reason')->orWhere('reason', '!=', 'mati'))
+    ->whereNotNull('order_id')
     ->with('product:id,name,packaging_unit')
     ->selectRaw('product_id, SUM(qty) as total')
     ->groupBy('product_id')

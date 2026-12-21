@@ -149,7 +149,7 @@
                 @endif
 
                 <span class="badge bg-accent-light text-primary-dark">{{ auth()->user()->roleDisplayLabel() }}</span>
-                <span class="text-sm text-gray-600 hidden lg:inline">{{ auth()->user()->name }}</span>
+                <!-- <span class="text-sm text-gray-600 hidden lg:inline">{{ auth()->user()->name }}</span> -->
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
                     <button class="bg-primary text-white text-sm px-3 py-1.5 rounded-md hover:bg-primary-dark">Keluar</button>

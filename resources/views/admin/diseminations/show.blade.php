@@ -1,156 +1,86 @@
 @extends('layouts.admin')
 
-@section('title', 'Detail Diseminasi')
+@section('title', 'Detail Permohonan')
 
 @section('content')
-<div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+@php
+    $doc = array_key_exists(request('doc'), \App\Models\Disemination::SIGNED) ? request('doc') : 'persetujuan';
+    $tabs = ['persetujuan' => 'Persetujuan Permohonan', 'bast' => 'Berita Acara (BAST)', 'formulir' => 'Formulir (opsional)'];
+    $column = \App\Models\Disemination::SIGNED[$doc];
+    $signed = $disemination->$column;
+    $open = $disemination->canBeCancelled() || ($doc === 'formulir' && $disemination->isDone());
+    $ready = $doc !== 'bast' || filled($disemination->second_name);
+    $print = ['persetujuan' => 'lampiran', 'bast' => 'bast', 'formulir' => 'formulir'][$doc];
+@endphp
+
+<div class="flex flex-wrap justify-between gap-3 mb-4">
     <div>
-        <div class="flex flex-wrap items-center gap-2">
-            <h2 class="text-lg font-bold text-primary-dark">Diseminasi {{ $disemination->letter_number }}</h2>
-            <span class="badge {{ $disemination->statusBadgeColor() }}">{{ $disemination->statusLabel() }}</span>
-        </div>
-        <p class="text-sm text-gray-500 mt-1">
-            Tanggal surat: {{ $disemination->pickupDateLabel() }}
-            &middot; Dibuat oleh {{ $disemination->creator->name ?? '-' }}
-        </p>
-        @if ($disemination->regency)
-            <p class="text-sm text-gray-500 mt-1">
-                Distribusi: {{ $disemination->regency->name }}{{ $disemination->province ? ', ' . $disemination->province->name : '' }}
-            </p>
+        <h2 class="text-lg font-bold text-primary-dark">{{ $disemination->letter_number }} <span class="badge {{ $disemination->statusBadgeColor() }}">{{ $disemination->statusLabel() }}</span></h2>
+        <p class="text-sm text-gray-500">{{ $disemination->pickupDateLabel() }}, kepada {{ $disemination->kepada ?: $disemination->second_name }}</p>
+        @if ($disemination->request_file_path)
+            <a href="{{ route('admin.diseminations.request.file', $disemination) }}" target="_blank" class="text-sm text-primary-dark underline">Surat Permohonan</a>
         @endif
     </div>
-    <div class="flex flex-wrap gap-2">
-        <a href="{{ route('admin.diseminations.history') }}" class="bg-base border border-gray-200 px-4 py-2 rounded-md text-sm hover:border-primary">Riwayat</a>
-        <a href="{{ route('admin.diseminations.print.lampiran', $disemination) }}" target="_blank" class="bg-base border border-gray-200 px-4 py-2 rounded-md text-sm hover:border-primary">Cetak Lampiran</a>
-        <a href="{{ route('admin.diseminations.print.bast', $disemination) }}" target="_blank" class="bg-accent text-primary-dark px-4 py-2 rounded-md text-sm font-semibold hover:brightness-95">Cetak Berita Acara</a>
-        <a href="{{ route('admin.diseminations.print.formulir', $disemination) }}" target="_blank" class="bg-primary text-white px-4 py-2 rounded-md text-sm font-semibold hover:bg-primary-dark">Cetak Formulir Penggunaan</a>
-    </div>
+    <a href="{{ route('admin.diseminations.letters') }}" class="self-start border border-gray-200 px-4 py-2 rounded-md text-sm">Surat Diseminasi</a>
 </div>
+@if ($errors->any())
+    <p class="mb-3 text-sm text-red-600">{{ $errors->first() }}</p>
+@endif
 
-<div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
-    <div class="text-sm">
-        @if ($disemination->isWaitingSigned())
-            <p class="text-gray-600">Surat sudah dibuat dan stok belum dikurangi. Cetak surat, mintakan tanda tangan, lalu unggah salinannya di menu Surat Diseminasi.</p>
-        @elseif ($disemination->isAwaitingApproval())
-            <p class="text-gray-600">Surat TTD sudah diunggah dan menunggu persetujuan. Stok belum dikurangi sampai surat disetujui di menu Surat Diseminasi.</p>
-        @elseif ($disemination->isDone())
-            <p class="text-gray-600">
-                Surat disetujui dan stok produk sudah dikurangi.
-                @if ($disemination->approved_at)
-                    <span class="text-gray-400">Disetujui {{ $disemination->approved_at->format('d/m/Y H:i') }} oleh {{ $disemination->approvedBy->name ?? '-' }}.</span>
-                @endif
-            </p>
-        @elseif ($disemination->isCancelled())
-            <p class="text-gray-600">Surat dibatalkan dan stok tidak berubah.</p>
-        @endif
-
-        @if ($disemination->signed_file_path)
-            <a href="{{ route('admin.diseminations.signed', $disemination) }}" target="_blank" class="inline-block text-primary-dark hover:underline mt-1">Lihat Surat TTD yang diunggah</a>
-        @endif
-    </div>
-
-    @if ($disemination->canBeCancelled())
-        <a href="{{ route('admin.diseminations.letters') }}" class="bg-primary text-white px-4 py-2 rounded-md text-sm font-semibold hover:bg-primary-dark">
-            Buka Surat Diseminasi &rarr;
+<nav class="flex flex-wrap gap-2 mb-4 text-sm">
+    @foreach ($tabs as $key => $label)
+        <a href="?doc={{ $key }}" class="px-4 py-2 rounded-md border {{ $doc === $key ? 'bg-primary text-white' : 'border-gray-200 bg-white' }}">
+            {{ $label }}{{ $disemination->{\App\Models\Disemination::SIGNED[$key]} ? ' ✓' : '' }}
         </a>
+    @endforeach
+</nav>
+
+<div class="bg-white rounded-xl border border-gray-100 p-4 space-y-4 text-sm">
+    <h3 class="font-semibold">1. Isi data</h3>
+    @if ($doc === 'persetujuan')
+        <ul class="list-disc pl-5">
+            @foreach ($disemination->items as $item)
+                <li>{{ $item->product_name }}: {{ $item->qty }} {{ $item->unit }}{{ $item->kelompok_tani ? ' (' . $item->kelompok_tani . ')' : '' }}</li>
+            @endforeach
+        </ul>
+        @if ($open)
+            <a href="{{ route('admin.diseminations.edit', $disemination) }}" class="inline-block text-primary-dark underline">Ubah data persetujuan</a>
+        @endif
+    @else
+        <form method="POST" action="{{ route('admin.diseminations.doc', [$disemination, $doc]) }}" class="grid md:grid-cols-2 gap-3">
+            @csrf
+            @foreach (\App\Models\Disemination::FORMS[$doc] as $field => $label)
+                <label>{{ $label }}
+                    <input type="text" name="{{ $field }}" value="{{ old($field, $disemination->$field) }}" @disabled(! $open)
+                           @required($doc === 'bast' && ! str_ends_with($field, '_nip')) class="block w-full rounded-md border border-gray-300 px-3 py-2">
+                </label>
+            @endforeach
+            @if ($open)
+                <div class="md:col-span-2"><button class="bg-primary text-white px-4 py-2 rounded-md font-semibold">Simpan data</button>
+                <span class="text-xs text-gray-400 ml-2">Mengubah data akan menghapus surat TTD dokumen ini.</span></div>
+            @endif
+        </form>
+    @endif
+
+    <h3 class="font-semibold border-t pt-4">2. Cetak</h3>
+    @if ($ready)
+        <a href="{{ route('admin.diseminations.print.' . $print, $disemination) }}" target="_blank" class="inline-block border border-gray-300 px-4 py-2 rounded-md">Cetak {{ $tabs[$doc] }}</a>
+    @else
+        <p class="text-gray-500">Simpan data BAST dulu.</p>
+    @endif
+
+    <h3 class="font-semibold border-t pt-4">3. Unggah surat yang sudah ditandatangani</h3>
+    @if ($signed)
+        <a href="{{ route('admin.diseminations.signed', [$disemination, 'doc' => $doc]) }}" target="_blank" class="block text-primary-dark underline">Lihat surat TTD</a>
+    @endif
+    @if ($open && $ready)
+        <form method="POST" action="{{ route('admin.diseminations.upload', $disemination) }}" enctype="multipart/form-data" class="flex flex-wrap gap-2 items-center">
+            @csrf
+            <input type="hidden" name="doc" value="{{ $doc }}">
+            <input type="file" name="signed_file" required accept=".pdf,.jpg,.jpeg,.png">
+            <button class="bg-primary text-white px-4 py-2 rounded-md">{{ $signed ? 'Ganti' : 'Unggah' }}</button>
+        </form>
     @endif
 </div>
-
-<div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-x-auto mb-4">
-    <table class="w-full text-sm">
-        <thead class="bg-base text-gray-500 text-left">
-            <tr>
-                <th class="px-4 py-3">No.</th>
-                <th class="px-4 py-3">Nama Barang</th>
-                <th class="px-4 py-3">Jumlah</th>
-                <th class="px-4 py-3">Satuan</th>
-            </tr>
-        </thead>
-        <tbody class="divide-y">
-            @forelse ($disemination->items as $item)
-                <tr>
-                    <td class="px-4 py-3">{{ $loop->iteration }}</td>
-                    <td class="px-4 py-3 font-medium">{{ $item->product_name }}</td>
-                    <td class="px-4 py-3">{{ number_format($item->qty, 0, ',', '.') }}</td>
-                    <td class="px-4 py-3">{{ $item->unit ?: '-' }}</td>
-                </tr>
-            @empty
-                <tr><td colspan="4" class="px-4 py-8 text-center text-gray-400">Tidak ada produk.</td></tr>
-            @endforelse
-        </tbody>
-    </table>
-</div>
-
-<div class="grid md:grid-cols-2 gap-4">
-    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-        <h3 class="font-semibold text-primary-dark mb-3">Berita Acara Serah Terima Barang</h3>
-        <dl class="text-sm space-y-4 leading-relaxed">
-            <div class="space-y-1">
-                <dt class="text-xs text-gray-400 uppercase tracking-wide">Pihak Pertama</dt>
-                <dd class="font-medium">{{ $disemination->first_name }}</dd>
-                <dd class="text-gray-500">{{ $disemination->first_position }}</dd>
-                <dd class="text-gray-500">{{ $disemination->first_address }}</dd>
-                @if ($disemination->first_nip)
-                    <dd class="text-gray-500">NIP. {{ $disemination->first_nip }}</dd>
-                @endif
-            </div>
-            <div class="space-y-1">
-                <dt class="text-xs text-gray-400 uppercase tracking-wide">Pihak Kedua</dt>
-                <dd class="font-medium">{{ $disemination->second_name }}</dd>
-                <dd class="text-gray-500">{{ $disemination->second_position }}</dd>
-                <dd class="text-gray-500">{{ $disemination->second_address }}</dd>
-                @if ($disemination->second_nip)
-                    <dd class="text-gray-500">NIP. {{ $disemination->second_nip }}</dd>
-                @endif
-            </div>
-            <div class="space-y-1">
-                <dt class="text-xs text-gray-400 uppercase tracking-wide">Mengetahui / Menyetujui</dt>
-                <dd class="font-medium">{{ $disemination->knows_name }}</dd>
-                <dd class="text-gray-500">{{ $disemination->knows_position }}</dd>
-                @if ($disemination->knows_nip)
-                    <dd class="text-gray-500">NIP. {{ $disemination->knows_nip }}</dd>
-                @endif
-            </div>
-        </dl>
-    </div>
-
-    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-        <h3 class="font-semibold text-primary-dark mb-3">Formulir Penggunaan Benih/Bibit</h3>
-        <dl class="text-sm space-y-4 leading-relaxed">
-            <div class="grid grid-cols-[9rem_1fr] gap-x-3 gap-y-1">
-                <dt class="text-gray-500">No. Permintaan</dt>
-                <dd>{{ $disemination->request_number ?: '-' }}</dd>
-            </div>
-            <div class="grid grid-cols-[9rem_1fr] gap-x-3 gap-y-1">
-                <dt class="text-gray-500">Nama Pemohon</dt>
-                <dd>{{ $disemination->resolvedRequesterName() ?: '-' }}</dd>
-            </div>
-            <div class="grid grid-cols-[9rem_1fr] gap-x-3 gap-y-1">
-                <dt class="text-gray-500">Divisi</dt>
-                <dd>{{ $disemination->division ?: '-' }}</dd>
-            </div>
-            <div class="space-y-1">
-                <dt class="text-xs text-gray-400 uppercase tracking-wide">Penanggung Jawab Kegiatan</dt>
-                <dd class="font-medium">{{ $disemination->resolvedPjName() ?: '-' }}</dd>
-                @if ($disemination->resolvedPjNip())
-                    <dd class="text-gray-500">NIP. {{ $disemination->resolvedPjNip() }}</dd>
-                @endif
-            </div>
-            <div class="space-y-1">
-                <dt class="text-xs text-gray-400 uppercase tracking-wide">Manajer Gudang dan Pemasaran</dt>
-                <dd class="font-medium">{{ $disemination->manager_name ?: '-' }}</dd>
-                @if ($disemination->manager_nip)
-                    <dd class="text-gray-500">NIP. {{ $disemination->manager_nip }}</dd>
-                @endif
-            </div>
-            <div class="space-y-1">
-                <dt class="text-xs text-gray-400 uppercase tracking-wide">Petugas Gudang Benih</dt>
-                <dd class="font-medium">{{ $disemination->resolvedOfficerName() ?: '-' }}</dd>
-                @if ($disemination->warehouse_officer_nip)
-                    <dd class="text-gray-500">NIP. {{ $disemination->warehouse_officer_nip }}</dd>
-                @endif
-            </div>
-        </dl>
-    </div>
-</div>
+<p class="mt-3 text-sm text-gray-500">Setelah Persetujuan dan BAST ber-TTD diunggah, surat otomatis disetujui dan stok berkurang.</p>
 @endsection

@@ -162,6 +162,12 @@ Route::prefix('admin')
             Route::post('/diseminasi', [DiseminationController::class, 'store'])->name('diseminations.store');
             Route::get('/diseminasi/surat-diseminasi', [DiseminationController::class, 'letters'])->name('diseminations.letters');
             Route::get('/diseminasi/riwayat', [DiseminationController::class, 'history'])->name('diseminations.history');
+            Route::post('diseminations/request', [DiseminationController::class, 'uploadRequest'])->name('diseminations.request.upload');
+            Route::get('diseminations/{disemination}/request-file', [DiseminationController::class, 'requestFile'])->name('diseminations.request.file');
+            Route::delete('diseminations/request', [DiseminationController::class, 'cancelRequest'])->name('diseminations.request.cancel');
+            Route::get('diseminations/{disemination}/edit', [DiseminationController::class, 'edit'])->name('diseminations.edit');
+            Route::put('diseminations/{disemination}/persetujuan', [DiseminationController::class, 'update'])->name('diseminations.update');
+            Route::post('diseminations/{disemination}/dokumen/{doc}', [DiseminationController::class, 'saveDoc'])->name('diseminations.doc');
             Route::get('/diseminasi/{disemination}', [DiseminationController::class, 'show'])->name('diseminations.show');
             Route::get('/diseminasi/{disemination}/cetak/berita-acara', [DiseminationController::class, 'printBast'])->name('diseminations.print.bast');
             Route::get('/diseminasi/{disemination}/cetak/formulir', [DiseminationController::class, 'printFormulir'])->name('diseminations.print.formulir');
@@ -170,7 +176,7 @@ Route::prefix('admin')
             // Pemrosesan surat diseminasi: unggah surat TTD lalu setujui.
             Route::get('/diseminasi/{disemination}/surat-ttd', [DiseminationController::class, 'signedFile'])->name('diseminations.signed');
             Route::post('/diseminasi/{disemination}/unggah', [DiseminationController::class, 'uploadSigned'])->name('diseminations.upload');
-            Route::post('/diseminasi/{disemination}/setujui', [DiseminationController::class, 'approve'])->name('diseminations.approve');
+            // Route::post('/diseminasi/{disemination}/setujui', [DiseminationController::class, 'approve'])->name('diseminations.approve');
             Route::post('/diseminasi/{disemination}/batal', [DiseminationController::class, 'cancel'])->name('diseminations.cancel');
         });
 

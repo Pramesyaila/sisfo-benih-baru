@@ -81,7 +81,7 @@
 
 <div style="margin-top: 22px; line-height: 1.5;">
     <p style="margin: 0;">Yth.</p>
-    <p style="margin: 0;">{{ $disemination->second_position }}</p>
+    <p style="margin: 0;">{{ $disemination->kepada ?: $disemination->second_position }}</p>
     <p style="margin: 0;">di</p>
     <p style="margin: 0;">Tempat</p>
 </div>
@@ -111,7 +111,10 @@
         </tr>
     </thead>
     <tbody>
-        @forelse ($disemination->items as $item)
+        @forelse ($disemination->items->sortBy('kelompok_tani')->values() as $item)
+            @if ($item->kelompok_tani && ($loop->first || $disemination->items->sortBy('kelompok_tani')->values()[$loop->index - 1]->kelompok_tani !== $item->kelompok_tani))
+                <tr><td colspan="5"><strong>Kelompok Tani: {{ $item->kelompok_tani }}</strong></td></tr>
+            @endif
             @php
                 $product = $item->product;
                 $category = $product?->category;
@@ -145,7 +148,7 @@
 </table>
 
 <p style="margin: 14px 0 0; text-align: justify; line-height: 1.6;">
-    Untuk informasi lebih lanjut terkait layanan benih dan bibit dapat menghubungi petugas layanan. Demikian surat
+    Untuk informasi lebih lanjut terkait layanan benih dan bibit dapat menghubungi {{ $disemination->contact_person ?: \App\Models\Disemination::DEFAULT_CONTACT }}. Demikian surat
     persetujuan ini disampaikan untuk dapat dipergunakan sebagaimana mestinya.
 </p>
 
